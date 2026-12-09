@@ -5,7 +5,7 @@
 deposit_record <- function(plot = 7L) {
   folder <- Sys.getenv(
     "TIMESIFT_DEPOSIT",
-    "E:/research/vault/data/sources/schrankogel/zenodo_17047026/data"
+    "E:/research/raw/climate/zenodo_17047026_schrankogel_niche_model_loggers/data"
   )
   x <- data.table::fread(file.path(folder, "logger_data.csv"),
                          select = c("logger_ID", "date", "temp"))
