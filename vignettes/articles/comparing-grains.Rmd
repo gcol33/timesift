@@ -2,13 +2,9 @@
 title: "Finding the grain"
 resource_files:
   - comparing-grains_files/py-figure-1.svg
-
   - comparing-grains_files/py-figure-2.svg
-
   - comparing-grains_files/py-figure-3.svg
-
   - comparing-grains_files/py-figure-4.svg
-
   - comparing-grains_files/py-figure-5.svg
 ---
 

@@ -264,7 +264,10 @@ to do with neural networks.
 
 ## Status
 
-Version 0.6.1, released on CRAN (2026-11-07) and PyPI (2026-11-09) from `v0.6.1`. CRAN archived
+Version 0.6.2, submitted to CRAN and released on GitHub and PyPI on 2026-12-09 from `v0.6.2`
+(win-builder R-devel and R-release Status OK, 252 s and 215 s): plot titles and labels, `c()` for
+sets, the short ladder print, wrapped console lines. Before it, 0.6.1 was released on CRAN
+(2026-11-07) and PyPI (2026-11-09) from `v0.6.1`. CRAN archived
 the package on 2026-10-26: the clang23 check (deadline 2026-10-27) failed 0.6.0 with 11 tests
 whose C++ errors arrived as "C++ error (unknown cause)", because the pooled fits carried exceptions
 across threads through `std::exception_ptr`. The fix (`detail::Failure` in `src/ts_internal.h`)

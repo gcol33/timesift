@@ -288,6 +288,33 @@ def page_title(title: str) -> str:
     return "Python: " + title[0].lower() + title[1:]
 
 
+BULLET = re.compile(r"^\s*([-*]|\d+\.)\s+")
+FENCE = re.compile(r"^\s*(```|~~~)")
+
+
+def loose_lists(text: str) -> str:
+    """A blank line between list items, outside front matter and fenced code.
+
+    The site's builder spaces the items of every list in the articles so Pandoc renders each as a
+    paragraph, and a page written that way is one it leaves as it is.
+    """
+    lines = text.split("\n")
+    front_end = 0
+    if lines and lines[0] == "---":
+        closing = [i for i, line in enumerate(lines[1:], 1) if line in ("---", "...")]
+        if closing:
+            front_end = closing[0]
+    out, in_fence = [], False
+    for i, line in enumerate(lines):
+        out.append(line)
+        if FENCE.match(line):
+            in_fence = not in_fence
+        if (i > front_end and not in_fence and BULLET.match(line) and line.strip()
+                and i + 1 < len(lines) and BULLET.match(lines[i + 1])):
+            out.append("")
+    return "\n".join(out)
+
+
 def render(title: str, desc: str, names, found: dict) -> str:
     out = ["---", 'title: "{}"'.format(page_title(title)), "---", "", BANNER, "",
            desc, "", "[All of the Python reference]({}.html)".format(INDEX), "", INSTALL]
@@ -299,7 +326,7 @@ def render(title: str, desc: str, names, found: dict) -> str:
             out += render_value(name, node)
         else:
             out += render_function(node)
-    return "\n".join(out).rstrip() + "\n"
+    return loose_lists("\n".join(out).rstrip()) + "\n"
 
 
 def render_index(sections, found: dict) -> str:
@@ -314,7 +341,7 @@ def render_index(sections, found: dict) -> str:
             doc = ast.get_docstring(node) if not isinstance(node, ast.Assign) else None
             out += ["[`{}`]({}.html#{})".format(shown_name(name, node), slug, name)]
             out += [": {}".format(first_sentence(doc)) if doc else ": A value.", ""]
-    return "\n".join(out).rstrip() + "\n"
+    return loose_lists("\n".join(out).rstrip()) + "\n"
 
 
 def main() -> int:
