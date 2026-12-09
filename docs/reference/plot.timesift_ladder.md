@@ -11,7 +11,15 @@ read more finely.
 
 ``` r
 # S3 method for class 'timesift_ladder'
-plot(x, col = NULL, interval = TRUE, ...)
+plot(
+  x,
+  col = NULL,
+  interval = TRUE,
+  labels = NULL,
+  xlab = "grain",
+  ylab = attr(x, "metric"),
+  ...
+)
 ```
 
 ## Arguments
@@ -29,6 +37,16 @@ plot(x, col = NULL, interval = TRUE, ...)
 - interval:
 
   Draw the interval across variables.
+
+- labels:
+
+  What to write under each grain on the axis: a character vector named
+  by grain, where a grain it does not name keeps its own name, or one
+  unnamed label per grain in order.
+
+- xlab, ylab:
+
+  Axis titles.
 
 - ...:
 

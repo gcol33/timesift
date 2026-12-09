@@ -139,11 +139,17 @@ How the candidates are to be combined, which of them are eligible, and under whi
 Attributes:
 
 - `method` - str
+
 - `scope` - str
+
 - `metric` - object
+
 - `response` - str | None
+
 - `min_score` - float | None
+
 - `decay` - object
+
 - `rule` - str | None
 
 ## `Stack` {#Stack}
@@ -160,8 +166,13 @@ in the response's own variable order, NaN where a member holds no cut.
 Attributes:
 
 - `method` - str
+
 - `weights` - dict
+
 - `members` - tuple[str, ...]
+
 - `loss` - str
+
 - `thresholds` - np.ndarray | None
+
 - `variables` - tuple[str, ...] | None

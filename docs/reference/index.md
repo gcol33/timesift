@@ -176,6 +176,7 @@ without the fitting layer.
 - [`coverage()`](https://gillescolling.com/timesift/reference/coverage.md)
   : Which units reach which bins
 - [`timesift_set()`](https://gillescolling.com/timesift/reference/timesift_set.md)
+  [`c(`*`<timesift_matrix>`*`)`](https://gillescolling.com/timesift/reference/timesift_set.md)
   : Several built representations of the same targets
 - [`calendar_channels()`](https://gillescolling.com/timesift/reference/calendar_channels.md)
   : Where in the year, or the day, each bin sits

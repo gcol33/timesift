@@ -405,13 +405,23 @@ at every value, and `None` where it was not asked.
 Attributes:
 
 - `value` - np.ndarray
+
 - `variable` - tuple\[str, …\]
+
 - `prediction` - np.ndarray
+
 - `candidate` - str
+
 - `predictor` - str
+
 - `fixed` - str
+
 - `value_with` - np.ndarray \| None
+
 - `with_label` - str \| None
+
 - `sd` - np.ndarray \| None
+
 - `lower` - np.ndarray \| None
+
 - `upper` - np.ndarray \| None

@@ -8,6 +8,9 @@
 #' @param x A named list of built representations -- [grain_matrix()], [lookback_matrix()] or
 #'   [feature_matrix()] results -- or a single one.
 #'
+#' @param ... Built representations, each reported under its argument name or, left unnamed,
+#'   under its grain.
+#'
 #' @return A `timesift_set`: the list, keyed by representation label.
 #'
 #' @examples
@@ -17,6 +20,9 @@
 #' s <- grain_matrix(d, plot, t, temp, grain = c("day", "week", "month"))
 #' s
 #' names(s)
+#' w <- grain_matrix(d, plot, t, temp, grain = "week")
+#' w3 <- grain_matrix(d, plot, t, temp, grain = "week", stats = c("cold_day", "mean", "warm_day"))
+#' c(week = w, week_extremes = w3)
 #'
 #' @export
 timesift_set <- function(x) {
@@ -43,6 +49,21 @@ timesift_set <- function(x) {
          paste(names(x)[!same], collapse = ", "), " does not.", call. = FALSE)
   }
   structure(x, class = "timesift_set")
+}
+
+#' @rdname timesift_set
+#' @export
+c.timesift_matrix <- function(...) {
+  x <- list(...)
+  labels <- vapply(x, function(m) {
+    g <- attr(m, "grain")
+    if (is.character(g) && length(g) == 1L) g else ""
+  }, character(1L))
+  given <- names(x)
+  if (!is.null(given)) {
+    labels <- ifelse(nzchar(given), given, labels)
+  }
+  timesift_set(stats::setNames(x, labels))
 }
 
 #' @export

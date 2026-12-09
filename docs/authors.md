@@ -11,14 +11,14 @@ Source:
 [`inst/CITATION`](https://github.com/gcol33/timesift/blob/HEAD/inst/CITATION)
 
 Colling, G. (2026). timesift: Learn Predictive Representations of
-Time-Varying Data. R package version 0.6.1.
+Time-Varying Data. R package version 0.6.2.
 https://doi.org/10.32614/CRAN.package.timesift
 
     @Manual{colling2026timesift,
       title = {timesift: Learn Predictive Representations of Time-Varying Data},
       author = {Gilles Colling},
       year = {2026},
-      note = {R package version 0.6.1},
+      note = {R package version 0.6.2},
       doi = {10.32614/CRAN.package.timesift},
       url = {https://gillescolling.com/timesift/},
     }

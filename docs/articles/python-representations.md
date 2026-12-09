@@ -102,14 +102,23 @@ side is not.
 Attributes:
 
 - `label` - str
+
 - `kind` - str
+
 - `stats` - tuple\[str, …\]
+
 - `grain` - object
+
 - `grains` - tuple\[str, …\] \| None
+
 - `span` - object
+
 - `lag` - object
+
 - `bins` - int
+
 - `sequence` - bool
+
 - `year_start` - str
 
 ## `Sift`

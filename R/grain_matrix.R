@@ -240,6 +240,25 @@ print.timesift_matrix <- function(x, ...) {
   paste0(n, " ", word, if (n == 1L) "" else "s")
 }
 
+# A label followed by a list of items, packed onto lines no wider than the console, each item kept
+# whole and the continuation lines indented under the first item.
+.wrap_items <- function(label, items) {
+  width <- getOption("width", 80L)
+  pad <- strrep(" ", nchar(label) + 1L)
+  lines <- character()
+  line <- label
+  for (k in seq_along(items)) {
+    piece <- paste0(items[k], if (k < length(items)) "," else "")
+    if (nchar(line) > nchar(label) && nchar(line) + 1L + nchar(piece) > width) {
+      lines <- c(lines, line)
+      line <- paste0(pad, piece)
+    } else {
+      line <- paste(line, piece)
+    }
+  }
+  c(lines, line)
+}
+
 .grains <- function() {
   c("native", "halfday", "day", "week", "month", "season", "year")
 }

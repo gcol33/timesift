@@ -4,7 +4,15 @@
 \alias{plot.timesift_ladder}
 \title{Draw a ladder}
 \usage{
-\method{plot}{timesift_ladder}(x, col = NULL, interval = TRUE, ...)
+\method{plot}{timesift_ladder}(
+  x,
+  col = NULL,
+  interval = TRUE,
+  labels = NULL,
+  xlab = "grain",
+  ylab = attr(x, "metric"),
+  ...
+)
 }
 \arguments{
 \item{x}{A \code{\link[=grain_ladder]{grain_ladder()}} result.}
@@ -12,6 +20,11 @@
 \item{col}{One colour per learner, recycled.}
 
 \item{interval}{Draw the interval across variables.}
+
+\item{labels}{What to write under each grain on the axis: a character vector named by grain,
+where a grain it does not name keeps its own name, or one unnamed label per grain in order.}
+
+\item{xlab, ylab}{Axis titles.}
 
 \item{...}{Passed to \code{\link[graphics:plot]{graphics::plot()}}.}
 }

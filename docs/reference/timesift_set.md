@@ -13,6 +13,9 @@ fit is named by.
 
 ``` r
 timesift_set(x)
+
+# S3 method for class 'timesift_matrix'
+c(...)
 ```
 
 ## Arguments
@@ -25,6 +28,11 @@ timesift_set(x)
   or
   [`feature_matrix()`](https://gillescolling.com/timesift/reference/feature_matrix.md)
   results – or a single one.
+
+- ...:
+
+  Built representations, each reported under its argument name or, left
+  unnamed, under its grain.
 
 ## Value
 
@@ -39,4 +47,7 @@ d <- data.frame(plot = rep(c("a", "b"), each = length(t)), t = rep(t, 2),
 s <- grain_matrix(d, plot, t, temp, grain = c("day", "week", "month"))
 s
 names(s)
+w <- grain_matrix(d, plot, t, temp, grain = "week")
+w3 <- grain_matrix(d, plot, t, temp, grain = "week", stats = c("cold_day", "mean", "warm_day"))
+c(week = w, week_extremes = w3)
 ```

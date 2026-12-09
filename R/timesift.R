@@ -224,8 +224,10 @@ timesift <- function(targets, series = NULL, y, x = NULL, id = NULL, time = NULL
   grid <- .candidate_grid(learners, store$sift, built, store$labels)
   fitted <- grid[grid$status == "fitted", , drop = FALSE]
   if (!nrow(fitted)) {
+    notes <- unlist(lapply(grid$note, strwrap, width = getOption("width", 80L) - 2L,
+                           exdent = 2L))
     stop("no learner can read any representation in the sift:\n  ",
-         paste(grid$note, collapse = "\n  "), call. = FALSE)
+         paste(notes, collapse = "\n  "), call. = FALSE)
   }
   if (verbose && any(grid$status != "fitted")) {
     message("skipping ", .plural(sum(grid$status != "fitted"), "candidate"),

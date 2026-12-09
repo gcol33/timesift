@@ -88,14 +88,16 @@ print.timesift_learner <- function(x, ...) {
   cat("data    :", if (is.null(x$data)) "every representation of the run" else .rep_label(x$data),
       "\n")
   if (length(x$params)) {
-    cat("settings:", paste(names(x$params), vapply(x$params, .describe, character(1L)),
-                           sep = " = ", collapse = ", "), "\n")
+    cat(.wrap_items("settings:", paste(names(x$params),
+                                       vapply(x$params, .describe, character(1L)),
+                                       sep = " = ")), sep = "\n")
   }
   if (!is.null(x$control)) {
     named <- attr(x$control, "given")
-    cat("training:", paste(named, vapply(named, function(nm) .describe(x$control[[nm]]),
-                                         character(1L)),
-                           sep = " = ", collapse = ", "), "\n")
+    cat(.wrap_items("training:", paste(named,
+                                       vapply(named, function(nm) .describe(x$control[[nm]]),
+                                              character(1L)),
+                                       sep = " = ")), sep = "\n")
   }
   if (length(x$needs)) {
     cat("needs   :", paste(x$needs, collapse = ", "), "\n")

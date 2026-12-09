@@ -74,3 +74,17 @@ def test_a_run_is_drawn_with_the_stack_across_it():
     assert any(r.get("arm") == "ensemble" for r in fit.estimate or [])
     assert {r["representation"] for r in table} == set(fit.candidates["representation"])
     assert all(np.isfinite(r["score"]) for r in table)
+
+
+def test_a_ladder_takes_axis_titles_and_a_label_per_grain(run):
+    import matplotlib.pyplot as plt
+
+    x, y = run
+    lad = grain_ladder(x, y, elasticnet(n_inner=3), folds=fold_map(y, v=3), verbose=False)
+    _, ax = plt.subplots()
+    plot(lad, ax=ax, labels={"month": "Month"}, xlabel="Grain", ylabel="Mean AUC")
+    assert [t.get_text() for t in ax.get_xticklabels()] == ["Month", "season", "year"]
+    assert ax.get_xlabel() == "Grain"
+    with pytest.raises(ValueError, match="one label per level"):
+        plot(lad, labels=["one"])
+    plt.close("all")

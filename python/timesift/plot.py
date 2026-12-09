@@ -24,7 +24,7 @@ from .selection import Selection
 __all__ = ["plot"]
 
 
-def plot(x, col=None, interval: bool = True, ax=None, **kwargs) -> list[dict]:
+def plot(x, col=None, interval: bool = True, ax=None, labels=None, **kwargs) -> list[dict]:
     """Draw a ladder, a run or a selection, and return the table the drawing was made from.
 
     A ladder is drawn as one line per learner across the grains, at the across-variable mean of
@@ -39,14 +39,16 @@ def plot(x, col=None, interval: bool = True, ax=None, **kwargs) -> list[dict]:
     ``col`` is one colour per line, recycled. ``ax`` is the matplotlib axes to draw on, a new
     figure's where it is left unset, and ``kwargs`` reach ``ax.set()``, so ``title=`` or
     ``ylim=`` are set as they would be there. ``interval`` draws the interval on a ladder or a run
-    and is ignored on a selection, which draws none. Needs matplotlib.
+    and is ignored on a selection, which draws none. ``labels`` is what is written under each
+    grain or representation of a ladder or a run: a dict keyed by level, where a level it does not
+    name keeps its own name, or one label per level in order. Needs matplotlib.
     """
     if importlib.util.find_spec("matplotlib") is None:
         raise ImportError("`plot()` needs matplotlib. Install it with pip install matplotlib")
     if isinstance(x, Ladder):
-        return _plot_ladder(x, col, interval, ax, **kwargs)
+        return _plot_ladder(x, col, interval, ax, labels, **kwargs)
     if isinstance(x, Timesift):
-        return _plot_run(x, col, interval, ax, **kwargs)
+        return _plot_run(x, col, interval, ax, labels, **kwargs)
     if isinstance(x, Selection):
         return _plot_selection(x, col, ax, **kwargs)
     if isinstance(x, ResponseCurve):
@@ -55,17 +57,17 @@ def plot(x, col=None, interval: bool = True, ax=None, **kwargs) -> list[dict]:
                     f"response_curve() result, got {type(x).__name__}")
 
 
-def _plot_ladder(x: Ladder, col, interval, ax, **kwargs):
+def _plot_ladder(x: Ladder, col, interval, ax, labels, **kwargs):
     per = per_variable(x)
     arm = [k[1] for k in per]
     level = [k[0] for k in per]
     stat = _curve_stats(arm, level, list(per.values()), arms=_unique(x.learner),
                         levels=_unique(x.grain))
-    _draw_curves(stat, col, interval, "grain", x.metric, ax, None, **kwargs)
+    _draw_curves(stat, col, interval, "grain", x.metric, ax, None, labels, **kwargs)
     return [dict(learner=s["arm"], grain=s["level"], score=s["score"], se=s["se"]) for s in stat]
 
 
-def _plot_run(x: Timesift, col, interval, ax, **kwargs):
+def _plot_run(x: Timesift, col, interval, ax, labels, **kwargs):
     candidate, variable, score = scored_cells(x.scores)
     keep = np.asarray([str(c) != "ensemble" for c in candidate], dtype=bool)
     level = variable_means(candidate[keep], variable[keep], score[keep])
@@ -89,7 +91,7 @@ def _plot_run(x: Timesift, col, interval, ax, **kwargs):
         if row.get("arm") == "ensemble" and row["metric"] == x.metric:
             rule = row["score"]
             break
-    _draw_curves(stat, col, interval, "representation", x.metric, ax, rule, **kwargs)
+    _draw_curves(stat, col, interval, "representation", x.metric, ax, rule, labels, **kwargs)
     return [dict(learner=s["arm"], representation=s["level"], score=s["score"], se=s["se"])
             for s in stat]
 
@@ -175,7 +177,7 @@ def _curve_stats(arm, level, score, arms, levels):
     return out
 
 
-def _draw_curves(stat, col, interval, xlabel, ylabel, ax, rule, **kwargs):
+def _draw_curves(stat, col, interval, xtitle, ytitle, ax, rule, labels=None, **kwargs):
     import matplotlib.pyplot as plt
 
     levels = _unique(s["level"] for s in stat)
@@ -200,10 +202,10 @@ def _draw_curves(stat, col, interval, xlabel, ylabel, ax, rule, **kwargs):
         ax.set_ylim(low - pad, high + pad)
     at_of = {w: i + 1 for i, w in enumerate(levels)}
     ax.set_xticks(list(at_of.values()))
-    ax.set_xticklabels(levels)
+    ax.set_xticklabels(_axis_labels(levels, labels))
     ax.set_xlim(0.5, len(levels) + 0.5)
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel(ylabel)
+    ax.set_xlabel(xtitle)
+    ax.set_ylabel(ytitle)
     ax.yaxis.grid(True, color="#E5E5E5")
     ax.set_axisbelow(True)
     if ruled:
@@ -269,3 +271,17 @@ def _label(grain, learner) -> str:
 
 def _unique(values) -> list:
     return list(dict.fromkeys(str(v) for v in values))
+
+
+def _axis_labels(levels, labels):
+    """The names written under the levels of a curve: the levels themselves, a label for each
+    level a dict names, or one label per level in order."""
+    if labels is None:
+        return list(levels)
+    if isinstance(labels, dict):
+        return [str(labels.get(w, w)) for w in levels]
+    labels = [str(v) for v in labels]
+    if len(labels) != len(levels):
+        raise ValueError(f"`labels` without names needs one label per level ({len(levels)}), "
+                         f"got {len(labels)}.")
+    return labels

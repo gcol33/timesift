@@ -158,9 +158,13 @@ the whole record skips is a column of zeros.
 Attributes:
 
 - `count` - np.ndarray
+
 - `units` - tuple\[str, …\]
+
 - `bins` - tuple\[str, …\]
+
 - `grain` - str
+
 - `bin_start` - np.ndarray
 
 ### `empty`
@@ -279,20 +283,35 @@ reads them as a predictor, and a split of the rows splits them with it.
 Attributes:
 
 - `values` - np.ndarray
+
 - `units` - tuple\[str, …\]
+
 - `bins` - tuple\[str, …\]
+
 - `stats` - tuple\[str, …\]
+
 - `grain` - str
+
 - `year_start` - str \| None
+
 - `bin_start` - np.ndarray \| None
+
 - `bin_end` - np.ndarray \| None
+
 - `bin_n` - np.ndarray
+
 - `bin_partial` - np.ndarray \| None
+
 - `span` - int \| None
+
 - `lag` - int \| None
+
 - `static` - tuple\[str, …\]
+
 - `position` - tuple\[str, …\]
+
 - `coords` - np.ndarray \| None
+
 - `unit_ids` - tuple\[str, …\] \| None
 
 ### `shape`

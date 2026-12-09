@@ -138,28 +138,51 @@ reads them and never a model, so a number reported here was read where the score
 Attributes:
 
 - `candidates` - dict
+
 - `scores` - dict
+
 - `oof` - dict
+
 - `representations` - dict
+
 - `sift` - Sift
+
 - `stack` - object
+
 - `weights` - object
+
 - `models` - dict
+
 - `folds` - Folds
+
 - `cells` - object
+
 - `y` - Response
+
 - `metric` - str
+
 - `scorer` - object
+
 - `response` - str
+
 - `spec` - TimesiftSpec
+
 - `fits` - dict
+
 - `control` - object
+
 - `estimate` - list | None
+
 - `selected` - list | None
+
 - `inner` - list | None
+
 - `fold_weights` - list | None
+
 - `predictions` - dict | None
+
 - `choice` - str | None
+
 - `repeats` - int
 
 ### `representation_of()` {#Timesift.representation_of}
@@ -213,13 +236,21 @@ How a fit was asked for: the columns each table plays, and the calendar they are
 Attributes:
 
 - `y` - tuple[str, ...]
+
 - `x` - tuple[str, ...]
+
 - `id` - str | None
+
 - `time` - str | None
+
 - `target_time` - str | None
+
 - `static` - tuple[str, ...]
+
 - `response` - str
+
 - `metric` - object
+
 - `coords` - tuple[str, ...]
 
 ## `summary()` {#summary}
@@ -254,7 +285,7 @@ the standard error across responses: one row each, or none where the run made no
 ## `plot()` {#plot}
 
 ```python
-plot(x, col=None, interval: bool = True, ax=None, **kwargs)
+plot(x, col=None, interval: bool = True, ax=None, labels=None, **kwargs)
 ```
 
 Draw a ladder, a run or a selection, and return the table the drawing was made from.
@@ -271,7 +302,9 @@ line per fold, an open circle on the candidate the fold chose.
 `col` is one colour per line, recycled. `ax` is the matplotlib axes to draw on, a new
 figure's where it is left unset, and `kwargs` reach `ax.set()`, so `title=` or
 `ylim=` are set as they would be there. `interval` draws the interval on a ladder or a run
-and is ignored on a selection, which draws none. Needs matplotlib.
+and is ignored on a selection, which draws none. `labels` is what is written under each
+grain or representation of a ladder or a run: a dict keyed by level, where a level it does not
+name keeps its own name, or one label per level in order. Needs matplotlib.
 
 ## `project()` {#project}
 
@@ -330,7 +363,9 @@ The change in range of each response: a `table` of counts, and the `map` of code
 Attributes:
 
 - `table` - list
+
 - `map` - np.ndarray
+
 - `variables` - tuple
 
 ## `pseudo_absences()` {#pseudo_absences}

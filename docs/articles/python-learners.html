@@ -40,7 +40,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">timesift</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -927,38 +927,22 @@ resolved to, so a fit made on one machine predicts on another.</p>
 <p>How long to train, on what, and when to stop.</p>
 <p>Attributes:</p>
 <ul>
-<li>
-<code>epochs</code> - int</li>
-<li>
-<code>batch_size</code> - int</li>
-<li>
-<code>learning_rate</code> - float</li>
-<li>
-<code>weight_decay</code> - float</li>
-<li>
-<code>optimizer</code> - str</li>
-<li>
-<code>penalty</code> - float</li>
-<li>
-<code>alpha</code> - float</li>
-<li>
-<code>schedule</code> - str</li>
-<li>
-<code>plateau_factor</code> - float</li>
-<li>
-<code>plateau_patience</code> - int</li>
-<li>
-<code>early_stopping</code> - float</li>
-<li>
-<code>val_frac</code> - float</li>
-<li>
-<code>device</code> - str</li>
-<li>
-<code>seed</code> - int</li>
-<li>
-<code>swa</code> - bool</li>
-<li>
-<code>swa_start</code> - float</li>
+<li><p><code>epochs</code> - int</p></li>
+<li><p><code>batch_size</code> - int</p></li>
+<li><p><code>learning_rate</code> - float</p></li>
+<li><p><code>weight_decay</code> - float</p></li>
+<li><p><code>optimizer</code> - str</p></li>
+<li><p><code>penalty</code> - float</p></li>
+<li><p><code>alpha</code> - float</p></li>
+<li><p><code>schedule</code> - str</p></li>
+<li><p><code>plateau_factor</code> - float</p></li>
+<li><p><code>plateau_patience</code> - int</p></li>
+<li><p><code>early_stopping</code> - float</p></li>
+<li><p><code>val_frac</code> - float</p></li>
+<li><p><code>device</code> - str</p></li>
+<li><p><code>seed</code> - int</p></li>
+<li><p><code>swa</code> - bool</p></li>
+<li><p><code>swa_start</code> - float</p></li>
 </ul>
 <div class="section level3">
 <h3 id="TrainControl-override">
@@ -985,22 +969,14 @@ one fitted model covers every response or one is fitted per response and
 the matrix assembled from them.</p>
 <p>Attributes:</p>
 <ul>
-<li>
-<code>name</code> - str</li>
-<li>
-<code>fit</code> - Callable</li>
-<li>
-<code>predict</code> - Callable</li>
-<li>
-<code>needs</code> - tuple[str, …]</li>
-<li>
-<code>params</code> - dict</li>
-<li>
-<code>data</code> - object</li>
-<li>
-<code>reads</code> - str</li>
-<li>
-<code>multi</code> - str</li>
+<li><p><code>name</code> - str</p></li>
+<li><p><code>fit</code> - Callable</p></li>
+<li><p><code>predict</code> - Callable</p></li>
+<li><p><code>needs</code> - tuple[str, …]</p></li>
+<li><p><code>params</code> - dict</p></li>
+<li><p><code>data</code> - object</p></li>
+<li><p><code>reads</code> - str</p></li>
+<li><p><code>multi</code> - str</p></li>
 </ul>
 <div class="section level3">
 <h3 id="Learner-require">
@@ -1095,12 +1071,9 @@ candidate table.</p>
 setting’s score.</p>
 <p>Attributes:</p>
 <ul>
-<li>
-<code>model</code> - object</li>
-<li>
-<code>chosen</code> - dict</li>
-<li>
-<code>table</code> - list</li>
+<li><p><code>model</code> - object</p></li>
+<li><p><code>chosen</code> - dict</p></li>
+<li><p><code>table</code> - list</p></li>
 </ul>
 </div>
 <div class="section level2">

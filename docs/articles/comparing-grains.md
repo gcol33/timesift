@@ -338,11 +338,7 @@ lad <- grain_ladder(x, sim$y, en, folds = fit$folds, verbose = FALSE)
 lad
 #> <timesift ladder> 4 grains x 1 learner 
 #> metric: roc_auc on 160 scorable cells 
-#>      learner  grain     score n_variable  best
-#> 1 elasticnet    day 0.7837905          8 FALSE
-#> 2 elasticnet   week 0.8380377          8  TRUE
-#> 3 elasticnet  month 0.7038627          8 FALSE
-#> 4 elasticnet season 0.5499666          8 FALSE
+#>   elasticnet: best at week (0.838), lowest at season (0.550)
 ```
 
 ``` python
@@ -355,10 +351,7 @@ lad = ts.grain_ladder(x, sim.y, en, folds=fit.folds, verbose=False)
 lad
 #> <timesift ladder> 4 grains x 1 learners
 #> metric: roc_auc on 160 scorable cells
-#>   elasticnet day        0.8056
-#>   elasticnet week       0.8355  <- best
-#>   elasticnet month      0.6601
-#>   elasticnet season     0.5317
+#>   elasticnet: best at week (0.836), lowest at season (0.532)
 ```
 
 The 160 scorable cells are eight responses in five folds at four grains.
@@ -560,7 +553,8 @@ sel <- select_grain(x, sim$y, en, folds = fit$folds, n_inner = 3L, verbose = FAL
 sel
 #> <timesift selection> 5 outer folds over 4 candidates by argmax 
 #> roc_auc: 0.838 for the procedure, selection included
-#>   95% interval 0.809 to 0.867 (se 0.012), for the spread across the variables of this dataset, fitted and scored on these units and folds
+#>   95% interval 0.809 to 0.867 (se 0.012), for the spread across the variables
+#>     of this dataset, fitted and scored on these units and folds
 #>    grain    learner n_selected share inner_score
 #> 1   week elasticnet          5     1   0.7851108
 #> 2    day elasticnet          0     0   0.7222283
@@ -668,7 +662,8 @@ performance.
 select_grain(x_null, null$y, en, folds = folds_null, n_inner = 3L, verbose = FALSE)
 #> <timesift selection> 5 outer folds over 4 candidates by argmax 
 #> roc_auc: 0.520 for the procedure, selection included
-#>   95% interval 0.480 to 0.560 (se 0.017), for the spread across the variables of this dataset, fitted and scored on these units and folds
+#>   95% interval 0.480 to 0.560 (se 0.017), for the spread across the variables
+#>     of this dataset, fitted and scored on these units and folds
 #>    grain    learner n_selected share inner_score
 #> 1    day elasticnet          4   0.8   0.5102334
 #> 2  month elasticnet          1   0.2   0.5029502

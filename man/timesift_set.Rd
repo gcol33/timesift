@@ -2,13 +2,19 @@
 % Please edit documentation in R/set.R
 \name{timesift_set}
 \alias{timesift_set}
+\alias{c.timesift_matrix}
 \title{Several built representations of the same targets}
 \usage{
 timesift_set(x)
+
+\method{c}{timesift_matrix}(...)
 }
 \arguments{
 \item{x}{A named list of built representations -- \code{\link[=grain_matrix]{grain_matrix()}}, \code{\link[=lookback_matrix]{lookback_matrix()}} or
 \code{\link[=feature_matrix]{feature_matrix()}} results -- or a single one.}
+
+\item{...}{Built representations, each reported under its argument name or, left unnamed,
+under its grain.}
 }
 \value{
 A \code{timesift_set}: the list, keyed by representation label.
@@ -26,5 +32,8 @@ d <- data.frame(plot = rep(c("a", "b"), each = length(t)), t = rep(t, 2),
 s <- grain_matrix(d, plot, t, temp, grain = c("day", "week", "month"))
 s
 names(s)
+w <- grain_matrix(d, plot, t, temp, grain = "week")
+w3 <- grain_matrix(d, plot, t, temp, grain = "week", stats = c("cold_day", "mean", "warm_day"))
+c(week = w, week_extremes = w3)
 
 }

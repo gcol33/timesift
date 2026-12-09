@@ -87,12 +87,14 @@ elasticnet()
 #> <timesift learner> elasticnet 
 #> reads   : tabular ; one model per response: yes, separate 
 #> data    : every representation of the run 
-#> settings: alpha = 0.5, n_inner = 10, squares = TRUE, s = lambda.1se, n_lambda = 100, tol = 1e-08, threads = 1, seed = 1
+#> settings: alpha = 0.5, n_inner = 10, squares = TRUE, s = lambda.1se,
+#>           n_lambda = 100, tol = 1e-08, threads = 1, seed = 1
 forest(balance = TRUE)
 #> <timesift learner> forest 
 #> reads   : tabular ; one model per response: yes, separate 
 #> data    : every representation of the run 
-#> settings: trees = NULL, mtry = NULL, min_node = NULL, balance = TRUE, preset = default, seed = 1, threads = 1
+#> settings: trees = NULL, mtry = NULL, min_node = NULL, balance = TRUE,
+#>           preset = default, seed = 1, threads = 1
 ```
 
 ``` python
@@ -347,7 +349,7 @@ run_time <- system.time(
                   resampling = cv(v = 5), n_inner = 3L, verbose = FALSE)
 )
 run_time[["elapsed"]]
-#> [1] 16.05
+#> [1] 32.6
 ```
 
 ``` python
@@ -370,10 +372,10 @@ fit = ts.timesift(targets, sim.readings, y="v*", id="unit", time="time",
                   resampling=ts.cv(v=5), n_inner=3, verbose=False)
 elapsed = time.perf_counter() - start
 round(elapsed)
-#> 15
+#> 26
 ```
 
-The run took 1615 seconds for 15 candidates. With three inner folds in
+The run took 3326 seconds for 15 candidates. With three inner folds in
 each of five outer folds, every candidate is fitted 5 x (3 + 1) = 20
 times, three inner fits and one outer fit in each outer fold, and once
 more on every target.
@@ -701,8 +703,8 @@ cnn(channels = c(8L, 16L), kernel = 3L, epochs = 10L)
 #> <timesift learner> cnn 
 #> reads   : sequence ; one model per response: no, joint 
 #> data    : every representation of the run 
-#> settings: channels =  8/16, kernel = 3, dropout = 0.3 
-#> training: epochs = 10 
+#> settings: channels =  8/16, kernel = 3, dropout = 0.3
+#> training: epochs = 10
 #> needs   : torch
 ```
 
@@ -1233,14 +1235,14 @@ seconds <- vapply(timed, function(l) {
 }, numeric(1))
 sort(round(seconds, 2), decreasing = TRUE)
 #>                 linear             elasticnet                 forest 
-#>                   4.23                   2.24                   0.29 
+#>                  10.82                   4.28                   0.47 
 #>                 maxent elasticnet(tol = 1e-4)           discriminant 
-#>                   0.23                   0.14                   0.08 
-#>                xgboost             perceptron                   mars 
-#>                   0.04                   0.03                   0.02 
-#>           hierarchical                   tree               boosting 
-#>                   0.02                   0.01                   0.01 
-#>               envelope 
+#>                   0.42                   0.35                   0.18 
+#>                xgboost             perceptron                   tree 
+#>                   0.09                   0.07                   0.03 
+#>               boosting                   mars               envelope 
+#>                   0.03                   0.01                   0.00 
+#>           hierarchical 
 #>                   0.00
 ```
 
@@ -1260,19 +1262,19 @@ def seconds_to_fit(learner, x=week):
 
 seconds = pd.Series({name: seconds_to_fit(l) for name, l in timed.items()})
 seconds.round(2).sort_values(ascending=False)
-#> linear                  2.37
-#> elasticnet              2.07
-#> forest                  0.30
-#> maxent                  0.24
-#> elasticnet(tol=1e-4)    0.09
-#> discriminant            0.09
-#> xgboost                 0.05
-#> perceptron              0.02
-#> boosting                0.02
-#> tree                    0.01
+#> linear                  5.00
+#> elasticnet              3.68
+#> forest                  0.48
+#> maxent                  0.39
+#> discriminant            0.18
+#> elasticnet(tol=1e-4)    0.17
+#> xgboost                 0.09
+#> perceptron              0.03
+#> boosting                0.03
+#> tree                    0.02
 #> mars                    0.01
+#> hierarchical            0.01
 #> envelope                0.00
-#> hierarchical            0.00
 #> dtype: float64
 ```
 
@@ -1302,7 +1304,7 @@ additive_seconds <- c(
   `k = 5` = system.time(fit_learner(additive(k = 5L), month, sim$y))[["elapsed"]])
 round(additive_seconds, 2)
 #> k = 10  k = 5 
-#>  11.37   0.26
+#>  23.28   0.58
 ```
 
 ``` python
@@ -1310,25 +1312,25 @@ month = ts.grain_matrix(sim.readings, "unit", "time", "reading", grain="month")
 additive_seconds = pd.Series({"k = 10": seconds_to_fit(ts.additive(), month),
                               "k = 5": seconds_to_fit(ts.additive(k=5), month)})
 additive_seconds.round(2)
-#> k = 10    5.92
-#> k = 5     0.37
+#> k = 10    12.02
+#> k = 5      0.69
 #> dtype: float64
 ```
 
-With `k = 10` the fit took 11.45.9 seconds, and with `k = 5` it took
-0.30.4 seconds.
+With `k = 10` the fit took 23.312.0 seconds, and with `k = 5` it took
+0.60.7 seconds.
 
 The elastic net includes every predictor and uses a penalty to limit
 coefficient size. It chooses that penalty within the training data. At
-its default tolerance it took 2.22.1 seconds here; `tol = 1e-4` took
-0.10.1 seconds and gave the same held-out AUC on the split abovea
+its default tolerance it took 4.33.7 seconds here; `tol = 1e-4` took
+0.30.2 seconds and gave the same held-out AUC on the split abovea
 held-out AUC of0.727on the split above, against0.729at the default.
 [`linear()`](https://gillescolling.com/timesift/reference/linear.md)
-took 4.22.4 seconds. Its search refits the model for each term it could
+took 10.85.0 seconds. Its search refits the model for each term it could
 add or remove, with 106 possible terms at the weekly grain. A coarser
 grain or a bounded search, such as
 `linear(select = "forward", terms = "column", max_terms = 3)`, reduces
-the number of fits. Every other tabular learner took at most 0.290.30
+the number of fits. Every other tabular learner took at most 0.470.48
 seconds.
 
 What a learner can be fitted on depends on the number of units against

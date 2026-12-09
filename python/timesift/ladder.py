@@ -68,9 +68,13 @@ class Ladder:
         lines = [f"<timesift ladder> {len(set(self.grain))} grains x "
                  f"{len(set(self.learner))} learners",
                  f"metric: {self.metric} on {int(self.scorable.sum())} scorable cells"]
-        for r in self.summary():
-            lines.append(f"  {r['learner']:<10} {r['grain']:<10} {r['score']:.4f}"
-                         f"{'  <- best' if r['best'] else ''}")
+        rows = self.summary()
+        for ln in dict.fromkeys(r["learner"] for r in rows):
+            same = [r for r in rows if r["learner"] == ln]
+            hi = max(same, key=lambda r: r["score"])
+            lo = min(same, key=lambda r: r["score"])
+            lines.append(f"  {ln}: best at {hi['grain']} ({hi['score']:.3f}), "
+                         f"lowest at {lo['grain']} ({lo['score']:.3f})")
         return "\n".join(lines)
 
 

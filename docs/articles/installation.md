@@ -96,8 +96,10 @@ fit <- timesift(plots, logger, y = starts_with("sp_"), id = plot, time = datetim
 
 - **“Timeout of 60 seconds was reached”**:
   `torch::install_torch(timeout = 600)`.
+
 - **More detail on what failed**: `Sys.setenv(TORCH_INSTALL_DEBUG = 1)`
   before installing.
+
 - **No internet on the machine, or a blocked download**:
   [`torch::get_install_libs_url()`](https://torch.mlverse.org/docs/reference/install_torch_from_file.html)
   prints the two URLs. Download both files on a machine that can reach

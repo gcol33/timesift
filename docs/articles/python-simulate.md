@@ -95,11 +95,19 @@ solved `b0` and `b1`, and `design` the settings of the draw.
 Attributes:
 
 - `readings` - dict
+
 - `y` - Response
+
 - `driver` - np.ndarray
+
 - `grain` - str \| None
+
 - `weights` - np.ndarray
+
 - `link` - dict
+
 - `design` - dict
+
 - `grain_stat` - str
+
 - `anchor` - np.ndarray

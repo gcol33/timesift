@@ -94,13 +94,21 @@ How the targets are split, named but not yet drawn.
 Attributes:
 
 - `kind` - str
+
 - `v` - int
+
 - `seed` - int
+
 - `strata` - int
+
 - `group` - str \| None
+
 - `folds` - object
+
 - `by` - object
+
 - `scale` - bool
+
 - `repeats` - int
 
 ## `as_resampling()`
@@ -179,8 +187,11 @@ are not two tables in the same order.
 Attributes:
 
 - `fold` - np.ndarray
+
 - `units` - tuple\[str, …\]
+
 - `grouped` - bool
+
 - `group` - tuple\[str, …\] \| None
 
 ### `v`
@@ -225,12 +236,19 @@ decided it.
 Attributes:
 
 - `variable` - np.ndarray
+
 - `fold` - np.ndarray
+
 - `n_occ` - np.ndarray
+
 - `pres_train` - np.ndarray
+
 - `abs_train` - np.ndarray
+
 - `pres_test` - np.ndarray
+
 - `abs_test` - np.ndarray
+
 - `scorable` - np.ndarray
 
 ### `is_scorable()`

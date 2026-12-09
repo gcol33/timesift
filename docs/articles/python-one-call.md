@@ -148,28 +148,51 @@ number reported here was read where the score was.
 Attributes:
 
 - `candidates` - dict
+
 - `scores` - dict
+
 - `oof` - dict
+
 - `representations` - dict
+
 - `sift` - Sift
+
 - `stack` - object
+
 - `weights` - object
+
 - `models` - dict
+
 - `folds` - Folds
+
 - `cells` - object
+
 - `y` - Response
+
 - `metric` - str
+
 - `scorer` - object
+
 - `response` - str
+
 - `spec` - TimesiftSpec
+
 - `fits` - dict
+
 - `control` - object
+
 - `estimate` - list \| None
+
 - `selected` - list \| None
+
 - `inner` - list \| None
+
 - `fold_weights` - list \| None
+
 - `predictions` - dict \| None
+
 - `choice` - str \| None
+
 - `repeats` - int
 
 ### `representation_of()`
@@ -231,13 +254,21 @@ they are read in.
 Attributes:
 
 - `y` - tuple\[str, …\]
+
 - `x` - tuple\[str, …\]
+
 - `id` - str \| None
+
 - `time` - str \| None
+
 - `target_time` - str \| None
+
 - `static` - tuple\[str, …\]
+
 - `response` - str
+
 - `metric` - object
+
 - `coords` - tuple\[str, …\]
 
 ## `summary()`
@@ -274,7 +305,7 @@ none where the run made no estimate.
 ## `plot()`
 
 ``` python
-plot(x, col=None, interval: bool = True, ax=None, **kwargs)
+plot(x, col=None, interval: bool = True, ax=None, labels=None, **kwargs)
 ```
 
 Draw a ladder, a run or a selection, and return the table the drawing
@@ -296,7 +327,10 @@ chose.
 draw on, a new figure’s where it is left unset, and `kwargs` reach
 `ax.set()`, so `title=` or `ylim=` are set as they would be there.
 `interval` draws the interval on a ladder or a run and is ignored on a
-selection, which draws none. Needs matplotlib.
+selection, which draws none. `labels` is what is written under each
+grain or representation of a ladder or a run: a dict keyed by level,
+where a level it does not name keeps its own name, or one label per
+level in order. Needs matplotlib.
 
 ## `project()`
 
@@ -365,7 +399,9 @@ the inputs.
 Attributes:
 
 - `table` - list
+
 - `map` - np.ndarray
+
 - `variables` - tuple
 
 ## `pseudo_absences()`

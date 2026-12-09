@@ -544,7 +544,8 @@ timesift(targets, series, y = starts_with("sp"), id = plot, time = t, sift = nat
          verbose = FALSE)
 #> Error:
 #> ! no learner can read any representation in the sift:
-#>   `elasticnet()` reads a tabular representation; `native()` gives it one column per reading. Use `grain()`, `multigrain()` or `lookback()`.
+#>   `elasticnet()` reads a tabular representation; `native()` gives it one column
+#>     per reading. Use `grain()`, `multigrain()` or `lookback()`.
 ```
 
 ``` python
@@ -1012,7 +1013,7 @@ outer_only <- system.time(timesift(targets, series, y = starts_with("sp"), id = 
                                    n_inner = NULL, verbose = FALSE))[["elapsed"]]
 c(nested = nested, outer_only = outer_only)
 #>     nested outer_only 
-#>       0.45       0.11
+#>       1.03       0.27
 ```
 
 ``` python
@@ -1037,8 +1038,8 @@ nested > outer_only
 #> True
 ```
 
-On this record the nested run took 0.450.42 seconds and the run on the
-outer folds alone 0.110.18.
+On this record the nested run took 1.030.86 seconds and the run on the
+outer folds alone 0.270.38.
 
 Each fit in turn costs what its array costs. A calendar grain has as
 many columns as bins times statistics, and

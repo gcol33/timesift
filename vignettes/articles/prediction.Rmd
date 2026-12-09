@@ -2,11 +2,17 @@
 title: "Ensembles, thresholds and maps"
 resource_files:
   - prediction_files/py-figure-1.svg
+
   - prediction_files/py-figure-2.svg
+
   - prediction_files/py-figure-3.svg
+
   - prediction_files/py-figure-4.svg
+
   - prediction_files/py-figure-5.svg
+
   - prediction_files/py-figure-6.svg
+
   - prediction_files/py-figure-7.svg
 ---
 
@@ -1087,7 +1093,9 @@ For the threshold rule:
 - `"prevalence"` where the map is to carry the observed number of presences, and where an absolute
   level such as kappa is to be read, since it selects nothing from which units held them.
 - `"youden"` where omission and commission errors cost the same; it is the cut TSS is read at.
+
 - `"kappa"` where agreement beyond chance is the target, which here moved only the cut of [`sp4`]{.lang-r-only}[`sp1`]{.lang-py-only py="'`' + thresholds[thresholds['youden'] != thresholds['kappa']].index[0] + '`'"}.
+
 - `"mpa"` where missing a presence costs more than predicting a false one, as for a conservation
   area that should contain nearly all known occurrences. On this grid it called up to [23]{.lang-r-only}[17]{.lang-py-only py="int((called['mpa'] - called['observed']).max())"} more
   cells present than were observed.

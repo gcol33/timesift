@@ -23,8 +23,8 @@ was read on 2026-10-14 from the source named in the line; anything not pulled is
   (https://citoverse.github.io/cito/reference/dnn.html, retrieved 2026-10-14).
 
 ### timesift
-- released: first commit `ba264dc`, 2026-09-02 (as `timegrain`); version 0.6.1 on master, submitted
-  to CRAN 2026-11-07; CRAN archived 0.3.1 on 2026-10-26; PyPI carries 0.6.0 (checked 2026-11-07).
+- released: first commit `ba264dc`, 2026-09-02 (as `timegrain`); version 0.6.2 on master, submitted
+  to CRAN 2026-12-09 (0.6.1 accepted 2026-11-07); CRAN archived 0.3.1 on 2026-10-26; 0.6.1 on PyPI 2026-11-09.
 - review: none yet. Paper targeted at Methods in Ecology and Evolution (CLAUDE.md).
 - use: the Schrankogel study (`gcol33/schrankogel-cnn-2026`, private).
 - validation: fixtures in `inst/spec/fixtures/` pin each core against its reference package's

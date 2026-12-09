@@ -111,10 +111,15 @@ rather than read by position.
 Attributes:
 
 - `learner` - Learner
+
 - `model` - object
+
 - `variables` - tuple\[str, …\]
+
 - `response` - str
+
 - `bins` - tuple\[str, …\]
+
 - `channels` - tuple\[str, …\]
 
 ### `predict()`
@@ -152,18 +157,31 @@ it.
 Attributes:
 
 - `grain` - np.ndarray
+
 - `learner` - np.ndarray
+
 - `variable` - np.ndarray
+
 - `fold` - np.ndarray
+
 - `score` - np.ndarray
+
 - `scorable` - np.ndarray
+
 - `predictions` - dict
+
 - `cells` - object
+
 - `folds` - Folds
+
 - `metric` - str
+
 - `scorer` - object
+
 - `response` - str
+
 - `fits` - dict
+
 - `ncv` - dict \| None
 
 ### `arm()`
@@ -298,17 +316,31 @@ over.
 Attributes:
 
 - `selected` - list\[dict\]
+
 - `estimate` - list\[dict\]
+
 - `contrast` - list\[dict\] \| None
+
 - `candidates` - list\[dict\]
+
 - `scores` - Ladder
+
 - `inner` - list\[dict\]
+
 - `metric` - str
+
 - `response` - str
+
 - `choose` - str
+
 - `cut_rule` - str \| None
+
 - `thresholds` - list\[dict\] \| None
+
 - `cut_scores` - Ladder \| None
+
 - `interval` - str
+
 - `nested_cv` - list\[dict\] \| None
+
 - `final` - dict \| None

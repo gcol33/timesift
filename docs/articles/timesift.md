@@ -500,7 +500,8 @@ elasticnet(data = grain("month"))
 #> <timesift learner> elasticnet 
 #> reads   : tabular ; one model per response: yes, separate 
 #> data    : month 
-#> settings: alpha = 0.5, n_inner = 10, squares = TRUE, s = lambda.1se, n_lambda = 100, tol = 1e-08, threads = 1, seed = 1
+#> settings: alpha = 0.5, n_inner = 10, squares = TRUE, s = lambda.1se,
+#>           n_lambda = 100, tol = 1e-08, threads = 1, seed = 1
 ```
 
 ``` python
@@ -525,7 +526,8 @@ timesift(targets, series, y = starts_with("sp"), id = plot, time = t,
          learners = elasticnet(), sift = native())
 #> Error:
 #> ! no learner can read any representation in the sift:
-#>   `elasticnet()` reads a tabular representation; `native()` gives it one column per reading. Use `grain()`, `multigrain()` or `lookback()`.
+#>   `elasticnet()` reads a tabular representation; `native()` gives it one column
+#>     per reading. Use `grain()`, `multigrain()` or `lookback()`.
 ```
 
 ``` python
@@ -647,8 +649,8 @@ cnn(channels = c(16L, 32L), epochs = 300L)
 #> <timesift learner> cnn 
 #> reads   : sequence ; one model per response: no, joint 
 #> data    : every representation of the run 
-#> settings: channels = 16/32, kernel = 7, dropout = 0.3 
-#> training: epochs = 300 
+#> settings: channels = 16/32, kernel = 7, dropout = 0.3
+#> training: epochs = 300
 #> needs   : torch
 ```
 

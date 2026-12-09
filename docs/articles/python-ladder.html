@@ -40,7 +40,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">timesift</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -205,18 +205,12 @@ starts, so a record from another period is refused by the first bin that
 differs rather than read by position.</p>
 <p>Attributes:</p>
 <ul>
-<li>
-<code>learner</code> - Learner</li>
-<li>
-<code>model</code> - object</li>
-<li>
-<code>variables</code> - tuple[str, …]</li>
-<li>
-<code>response</code> - str</li>
-<li>
-<code>bins</code> - tuple[str, …]</li>
-<li>
-<code>channels</code> - tuple[str, …]</li>
+<li><p><code>learner</code> - Learner</p></li>
+<li><p><code>model</code> - object</p></li>
+<li><p><code>variables</code> - tuple[str, …]</p></li>
+<li><p><code>response</code> - str</p></li>
+<li><p><code>bins</code> - tuple[str, …]</p></li>
+<li><p><code>channels</code> - tuple[str, …]</p></li>
 </ul>
 <div class="section level3">
 <h3 id="Fit-predict">
@@ -251,34 +245,20 @@ matrix.</p>
 what produced it.</p>
 <p>Attributes:</p>
 <ul>
-<li>
-<code>grain</code> - np.ndarray</li>
-<li>
-<code>learner</code> - np.ndarray</li>
-<li>
-<code>variable</code> - np.ndarray</li>
-<li>
-<code>fold</code> - np.ndarray</li>
-<li>
-<code>score</code> - np.ndarray</li>
-<li>
-<code>scorable</code> - np.ndarray</li>
-<li>
-<code>predictions</code> - dict</li>
-<li>
-<code>cells</code> - object</li>
-<li>
-<code>folds</code> - Folds</li>
-<li>
-<code>metric</code> - str</li>
-<li>
-<code>scorer</code> - object</li>
-<li>
-<code>response</code> - str</li>
-<li>
-<code>fits</code> - dict</li>
-<li>
-<code>ncv</code> - dict | None</li>
+<li><p><code>grain</code> - np.ndarray</p></li>
+<li><p><code>learner</code> - np.ndarray</p></li>
+<li><p><code>variable</code> - np.ndarray</p></li>
+<li><p><code>fold</code> - np.ndarray</p></li>
+<li><p><code>score</code> - np.ndarray</p></li>
+<li><p><code>scorable</code> - np.ndarray</p></li>
+<li><p><code>predictions</code> - dict</p></li>
+<li><p><code>cells</code> - object</p></li>
+<li><p><code>folds</code> - Folds</p></li>
+<li><p><code>metric</code> - str</p></li>
+<li><p><code>scorer</code> - object</p></li>
+<li><p><code>response</code> - str</p></li>
+<li><p><code>fits</code> - dict</p></li>
+<li><p><code>ncv</code> - dict | None</p></li>
 </ul>
 <div class="section level3">
 <h3 id="Ladder-arm">
@@ -405,36 +385,21 @@ unordered triple of outer folds.</p>
 searched over.</p>
 <p>Attributes:</p>
 <ul>
-<li>
-<code>selected</code> - list[dict]</li>
-<li>
-<code>estimate</code> - list[dict]</li>
-<li>
-<code>contrast</code> - list[dict] | None</li>
-<li>
-<code>candidates</code> - list[dict]</li>
-<li>
-<code>scores</code> - Ladder</li>
-<li>
-<code>inner</code> - list[dict]</li>
-<li>
-<code>metric</code> - str</li>
-<li>
-<code>response</code> - str</li>
-<li>
-<code>choose</code> - str</li>
-<li>
-<code>cut_rule</code> - str | None</li>
-<li>
-<code>thresholds</code> - list[dict] | None</li>
-<li>
-<code>cut_scores</code> - Ladder | None</li>
-<li>
-<code>interval</code> - str</li>
-<li>
-<code>nested_cv</code> - list[dict] | None</li>
-<li>
-<code>final</code> - dict | None</li>
+<li><p><code>selected</code> - list[dict]</p></li>
+<li><p><code>estimate</code> - list[dict]</p></li>
+<li><p><code>contrast</code> - list[dict] | None</p></li>
+<li><p><code>candidates</code> - list[dict]</p></li>
+<li><p><code>scores</code> - Ladder</p></li>
+<li><p><code>inner</code> - list[dict]</p></li>
+<li><p><code>metric</code> - str</p></li>
+<li><p><code>response</code> - str</p></li>
+<li><p><code>choose</code> - str</p></li>
+<li><p><code>cut_rule</code> - str | None</p></li>
+<li><p><code>thresholds</code> - list[dict] | None</p></li>
+<li><p><code>cut_scores</code> - Ladder | None</p></li>
+<li><p><code>interval</code> - str</p></li>
+<li><p><code>nested_cv</code> - list[dict] | None</p></li>
+<li><p><code>final</code> - dict | None</p></li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

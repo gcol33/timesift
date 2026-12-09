@@ -149,11 +149,17 @@ under which head.
 Attributes:
 
 - `method` - str
+
 - `scope` - str
+
 - `metric` - object
+
 - `response` - str \| None
+
 - `min_score` - float \| None
+
 - `decay` - object
+
 - `rule` - str \| None
 
 ## `Stack`
@@ -172,8 +178,13 @@ where a member holds no cut.
 Attributes:
 
 - `method` - str
+
 - `weights` - dict
+
 - `members` - tuple\[str, …\]
+
 - `loss` - str
+
 - `thresholds` - np.ndarray \| None
+
 - `variables` - tuple\[str, …\] \| None

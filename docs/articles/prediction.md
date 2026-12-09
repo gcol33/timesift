@@ -1095,7 +1095,7 @@ dict(grid.sizes)
 
 took <- system.time(now <- project(fit, series = grid, static = elev))
 took[["elapsed"]]
-#> [1] 0.13
+#> [1] 0.28
 now
 #> class       : SpatRaster
 #> size        : 10, 12, 4  (nrow, ncol, nlyr)
@@ -1138,7 +1138,7 @@ fig.colorbar(im, ax=axes);
 ![Four maps of the predicted probability of presence, one per
 species.](prediction_files/py-figure-2.svg)
 
-The projection of the ensemble onto the 120 cells took 0.130.06 seconds.
+The projection of the ensemble onto the 120 cells took 0.280.06 seconds.
 It is the same prediction
 [`predict()`](https://rdrr.io/r/stats/predict.html) gives for the same
 cells as targets, which
@@ -1405,10 +1405,13 @@ For the threshold rule:
 - `"prevalence"` where the map is to carry the observed number of
   presences, and where an absolute level such as kappa is to be read,
   since it selects nothing from which units held them.
+
 - `"youden"` where omission and commission errors cost the same; it is
   the cut TSS is read at.
+
 - `"kappa"` where agreement beyond chance is the target, which here
   moved only the cut of `sp4``sp1`.
+
 - `"mpa"` where missing a presence costs more than predicting a false
   one, as for a conservation area that should contain nearly all known
   occurrences. On this grid it called up to 2317 more cells present than
@@ -1427,7 +1430,7 @@ keeps blocks whole too, which bounds `n_inner` and the elastic net’s own
 `n_inner`.
 
 A projection costs one prediction per cell. The ensemble of four members
-took 0.130.06 seconds for 120 cells with a year of daily readings, and
+took 0.280.06 seconds for 120 cells with a year of daily readings, and
 the time grows with the number of cells and the length of the record. A
 large raster is better projected once from a script, with `chunk` set to
 what memory allows. The two runs themselves cost far more than the

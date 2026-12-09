@@ -2,9 +2,13 @@
 title: "Finding the grain"
 resource_files:
   - comparing-grains_files/py-figure-1.svg
+
   - comparing-grains_files/py-figure-2.svg
+
   - comparing-grains_files/py-figure-3.svg
+
   - comparing-grains_files/py-figure-4.svg
+
   - comparing-grains_files/py-figure-5.svg
 ---
 
@@ -281,10 +285,7 @@ lad = ts.grain_ladder(x, sim.y, en, folds=fit.folds, verbose=False)
 lad
 #> <timesift ladder> 4 grains x 1 learners
 #> metric: roc_auc on 160 scorable cells
-#>   elasticnet day        0.8056
-#>   elasticnet week       0.8355  <- best
-#>   elasticnet month      0.6601
-#>   elasticnet season     0.5317
+#>   elasticnet: best at week (0.836), lowest at season (0.532)
 ```
 :::
 

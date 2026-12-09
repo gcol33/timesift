@@ -333,7 +333,14 @@ print.timesift_ladder <- function(x, ...) {
   cat("<timesift ladder>", .plural(length(unique(x$grain)), "grain"), "x",
       .plural(length(unique(x$learner)), "learner"), "\n")
   cat("metric:", attr(x, "metric"), "on", .plural(sum(x$scorable), "scorable cell"), "\n")
-  print(summary(x))
+  s <- summary(x)
+  for (ln in unique(s$learner)) {
+    r <- s[s$learner == ln, , drop = FALSE]
+    hi <- which.max(r$score)
+    lo <- which.min(r$score)
+    cat(sprintf("  %s: best at %s (%.3f), lowest at %s (%.3f)\n", ln, r$grain[hi],
+                r$score[hi], r$grain[lo], r$score[lo]))
+  }
   invisible(x)
 }
 

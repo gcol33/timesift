@@ -528,3 +528,21 @@ test_that("responses fitted at once on several threads are each the fit it gets 
     expect_identical(one[[4L]], 0, info = name)
   }
 })
+
+test_that("a learner's settings print on lines no wider than the console", {
+  withr::local_options(width = 50L)
+  out <- utils::capture.output(print(elasticnet()))
+  settings <- out[grepl("^settings:|^ {10}", out)]
+  expect_gt(length(settings), 1L)
+  expect_true(all(nchar(settings) <= 50L))
+})
+
+test_that("c() binds built representations into a set under their names or their grains", {
+  sim <- sim_series(n_unit = 6L, days = 40L)
+  w <- grain_matrix(sim$readings, plot, t, temp, grain = "week")
+  m <- grain_matrix(sim$readings, plot, t, temp, grain = "month")
+  s <- c(w, monthly = m)
+  expect_s3_class(s, "timesift_set")
+  expect_named(s, c("week", "monthly"))
+  expect_error(c(w, w), "its own label")
+})

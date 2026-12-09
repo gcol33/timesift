@@ -40,7 +40,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">timesift</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -187,17 +187,15 @@ device for a whole run:</p>
 <h3 id="when-the-download-fails">When the download fails<a class="anchor" aria-label="anchor" href="#when-the-download-fails"></a>
 </h3>
 <ul>
-<li>
-<strong>“Timeout of 60 seconds was reached”</strong>:
-<code>torch::install_torch(timeout = 600)</code>.</li>
-<li>
-<strong>More detail on what failed</strong>:
-<code>Sys.setenv(TORCH_INSTALL_DEBUG = 1)</code> before installing.</li>
-<li>
-<strong>No internet on the machine, or a blocked download</strong>:
-<code><a href="https://torch.mlverse.org/docs/reference/install_torch_from_file.html" class="external-link">torch::get_install_libs_url()</a></code> prints the two URLs. Download
-both files on a machine that can reach them, copy them over, and point
-the install at the local copies:</li>
+<li><p><strong>“Timeout of 60 seconds was reached”</strong>:
+<code>torch::install_torch(timeout = 600)</code>.</p></li>
+<li><p><strong>More detail on what failed</strong>:
+<code>Sys.setenv(TORCH_INSTALL_DEBUG = 1)</code> before
+installing.</p></li>
+<li><p><strong>No internet on the machine, or a blocked
+download</strong>: <code><a href="https://torch.mlverse.org/docs/reference/install_torch_from_file.html" class="external-link">torch::get_install_libs_url()</a></code> prints the
+two URLs. Download both files on a machine that can reach them, copy
+them over, and point the install at the local copies:</p></li>
 </ul>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span>TORCH_URL <span class="op">=</span> <span class="st">"/path/to/libtorch.zip"</span><span class="op">)</span></span>

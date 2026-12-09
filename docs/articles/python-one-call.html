@@ -40,7 +40,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">timesift</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -248,54 +248,30 @@ occlusion profile – reads them and never a model, so a number reported
 here was read where the score was.</p>
 <p>Attributes:</p>
 <ul>
-<li>
-<code>candidates</code> - dict</li>
-<li>
-<code>scores</code> - dict</li>
-<li>
-<code>oof</code> - dict</li>
-<li>
-<code>representations</code> - dict</li>
-<li>
-<code>sift</code> - Sift</li>
-<li>
-<code>stack</code> - object</li>
-<li>
-<code>weights</code> - object</li>
-<li>
-<code>models</code> - dict</li>
-<li>
-<code>folds</code> - Folds</li>
-<li>
-<code>cells</code> - object</li>
-<li>
-<code>y</code> - Response</li>
-<li>
-<code>metric</code> - str</li>
-<li>
-<code>scorer</code> - object</li>
-<li>
-<code>response</code> - str</li>
-<li>
-<code>spec</code> - TimesiftSpec</li>
-<li>
-<code>fits</code> - dict</li>
-<li>
-<code>control</code> - object</li>
-<li>
-<code>estimate</code> - list | None</li>
-<li>
-<code>selected</code> - list | None</li>
-<li>
-<code>inner</code> - list | None</li>
-<li>
-<code>fold_weights</code> - list | None</li>
-<li>
-<code>predictions</code> - dict | None</li>
-<li>
-<code>choice</code> - str | None</li>
-<li>
-<code>repeats</code> - int</li>
+<li><p><code>candidates</code> - dict</p></li>
+<li><p><code>scores</code> - dict</p></li>
+<li><p><code>oof</code> - dict</p></li>
+<li><p><code>representations</code> - dict</p></li>
+<li><p><code>sift</code> - Sift</p></li>
+<li><p><code>stack</code> - object</p></li>
+<li><p><code>weights</code> - object</p></li>
+<li><p><code>models</code> - dict</p></li>
+<li><p><code>folds</code> - Folds</p></li>
+<li><p><code>cells</code> - object</p></li>
+<li><p><code>y</code> - Response</p></li>
+<li><p><code>metric</code> - str</p></li>
+<li><p><code>scorer</code> - object</p></li>
+<li><p><code>response</code> - str</p></li>
+<li><p><code>spec</code> - TimesiftSpec</p></li>
+<li><p><code>fits</code> - dict</p></li>
+<li><p><code>control</code> - object</p></li>
+<li><p><code>estimate</code> - list | None</p></li>
+<li><p><code>selected</code> - list | None</p></li>
+<li><p><code>inner</code> - list | None</p></li>
+<li><p><code>fold_weights</code> - list | None</p></li>
+<li><p><code>predictions</code> - dict | None</p></li>
+<li><p><code>choice</code> - str | None</p></li>
+<li><p><code>repeats</code> - int</p></li>
 </ul>
 <div class="section level3">
 <h3 id="Timesift-representation_of">
@@ -348,24 +324,15 @@ map cell an uncertainty map.</p>
 calendar they are read in.</p>
 <p>Attributes:</p>
 <ul>
-<li>
-<code>y</code> - tuple[str, …]</li>
-<li>
-<code>x</code> - tuple[str, …]</li>
-<li>
-<code>id</code> - str | None</li>
-<li>
-<code>time</code> - str | None</li>
-<li>
-<code>target_time</code> - str | None</li>
-<li>
-<code>static</code> - tuple[str, …]</li>
-<li>
-<code>response</code> - str</li>
-<li>
-<code>metric</code> - object</li>
-<li>
-<code>coords</code> - tuple[str, …]</li>
+<li><p><code>y</code> - tuple[str, …]</p></li>
+<li><p><code>x</code> - tuple[str, …]</p></li>
+<li><p><code>id</code> - str | None</p></li>
+<li><p><code>time</code> - str | None</p></li>
+<li><p><code>target_time</code> - str | None</p></li>
+<li><p><code>static</code> - tuple[str, …]</p></li>
+<li><p><code>response</code> - str</p></li>
+<li><p><code>metric</code> - object</p></li>
+<li><p><code>coords</code> - tuple[str, …]</p></li>
 </ul>
 </div>
 <div class="section level2">
@@ -399,7 +366,7 @@ each, or none where the run made no estimate.</p>
 <h2 id="plot">
 <code>plot()</code><a class="anchor" aria-label="anchor" href="#plot"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>plot(x, col<span class="op">=</span><span class="va">None</span>, interval: <span class="bu">bool</span> <span class="op">=</span> <span class="va">True</span>, ax<span class="op">=</span><span class="va">None</span>, <span class="op">**</span>kwargs)</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>plot(x, col<span class="op">=</span><span class="va">None</span>, interval: <span class="bu">bool</span> <span class="op">=</span> <span class="va">True</span>, ax<span class="op">=</span><span class="va">None</span>, labels<span class="op">=</span><span class="va">None</span>, <span class="op">**</span>kwargs)</span></code></pre></div>
 <p>Draw a ladder, a run or a selection, and return the table the drawing
 was made from.</p>
 <p>A ladder is drawn as one line per learner across the grains, at the
@@ -418,7 +385,10 @@ the matplotlib axes to draw on, a new figure’s where it is left unset,
 and <code>kwargs</code> reach <code>ax.set()</code>, so
 <code>title=</code> or <code>ylim=</code> are set as they would be
 there. <code>interval</code> draws the interval on a ladder or a run and
-is ignored on a selection, which draws none. Needs matplotlib.</p>
+is ignored on a selection, which draws none. <code>labels</code> is what
+is written under each grain or representation of a ladder or a run: a
+dict keyed by level, where a level it does not name keeps its own name,
+or one label per level in order. Needs matplotlib.</p>
 </div>
 <div class="section level2">
 <h2 id="project">
@@ -484,12 +454,9 @@ and the <code>map</code> of codes (-2 lost, -1 kept, 0 absent in both, 1
 gained) of the shape of the inputs.</p>
 <p>Attributes:</p>
 <ul>
-<li>
-<code>table</code> - list</li>
-<li>
-<code>map</code> - np.ndarray</li>
-<li>
-<code>variables</code> - tuple</li>
+<li><p><code>table</code> - list</p></li>
+<li><p><code>map</code> - np.ndarray</p></li>
+<li><p><code>variables</code> - tuple</p></li>
 </ul>
 </div>
 <div class="section level2">

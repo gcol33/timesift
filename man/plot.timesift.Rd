@@ -4,7 +4,15 @@
 \alias{plot.timesift}
 \title{Draw a run}
 \usage{
-\method{plot}{timesift}(x, col = NULL, interval = TRUE, ...)
+\method{plot}{timesift}(
+  x,
+  col = NULL,
+  interval = TRUE,
+  labels = NULL,
+  xlab = "representation",
+  ylab = x$metric,
+  ...
+)
 }
 \arguments{
 \item{x}{A \code{timesift} result.}
@@ -12,6 +20,12 @@
 \item{col}{One colour per learner, recycled.}
 
 \item{interval}{Draw the interval across responses.}
+
+\item{labels}{What to write under each representation on the axis: a character vector named
+by representation, where one it does not name keeps its own name, or one unnamed label per
+representation in order.}
+
+\item{xlab, ylab}{Axis titles.}
 
 \item{...}{Passed to \code{\link[graphics:plot]{graphics::plot()}}.}
 }

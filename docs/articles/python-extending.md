@@ -88,7 +88,9 @@ A `[unit, variable]` matrix of observed values, with the units named.
 Attributes:
 
 - `values` - np.ndarray
+
 - `units` - tuple\[str, …\]
+
 - `variables` - tuple\[str, …\]
 
 ### `from_columns()`

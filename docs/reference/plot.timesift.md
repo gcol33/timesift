@@ -12,7 +12,15 @@ the signal, and where it sits on or below the best curve they are not.
 
 ``` r
 # S3 method for class 'timesift'
-plot(x, col = NULL, interval = TRUE, ...)
+plot(
+  x,
+  col = NULL,
+  interval = TRUE,
+  labels = NULL,
+  xlab = "representation",
+  ylab = x$metric,
+  ...
+)
 ```
 
 ## Arguments
@@ -28,6 +36,16 @@ plot(x, col = NULL, interval = TRUE, ...)
 - interval:
 
   Draw the interval across responses.
+
+- labels:
+
+  What to write under each representation on the axis: a character
+  vector named by representation, where one it does not name keeps its
+  own name, or one unnamed label per representation in order.
+
+- xlab, ylab:
+
+  Axis titles.
 
 - ...:
 

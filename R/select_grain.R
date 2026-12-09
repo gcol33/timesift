@@ -327,8 +327,9 @@ print.timesift_selection <- function(x, ...) {
   cat(sprintf("%s: %.3f for the procedure, selection included\n", attr(x, "metric"),
               est$score[1L]))
   for (r in seq_len(nrow(est))) {
-    cat(sprintf("  95%% interval %.3f to %.3f (se %.3f), for %s\n", est$lower[r], est$upper[r],
-                est$se[r], .interval_target(est$interval[r])))
+    cat(strwrap(sprintf("95%% interval %.3f to %.3f (se %.3f), for %s", est$lower[r],
+                        est$upper[r], est$se[r], .interval_target(est$interval[r])),
+                width = getOption("width", 80L), indent = 2L, exdent = 4L), sep = "\n")
   }
   cut <- x$estimate[x$estimate$metric == .inner_cut_metric, , drop = FALSE]
   if (nrow(cut)) {

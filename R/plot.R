@@ -8,6 +8,9 @@
 #' @param x A [grain_ladder()] result.
 #' @param col One colour per learner, recycled.
 #' @param interval Draw the interval across variables.
+#' @param labels What to write under each grain on the axis: a character vector named by grain,
+#'   where a grain it does not name keeps its own name, or one unnamed label per grain in order.
+#' @param xlab,ylab Axis titles.
 #' @param ... Passed to [graphics::plot()].
 #'
 #' @return The summary table the plot is drawn from, invisibly.
@@ -28,12 +31,13 @@
 #' plot(lad)
 #'
 #' @export
-plot.timesift_ladder <- function(x, col = NULL, interval = TRUE, ...) {
+plot.timesift_ladder <- function(x, col = NULL, interval = TRUE, labels = NULL, xlab = "grain",
+                                 ylab = attr(x, "metric"), ...) {
   per_variable <- .per_variable(x)
   stat <- .curve_stats(per_variable$learner, per_variable$grain, per_variable$score,
                        arms = unique(x$learner), levels = unique(x$grain))
-  .draw_curves(stat, col = col, interval = interval, xlab = "grain",
-               ylab = attr(x, "metric"), ...)
+  .draw_curves(stat, col = col, interval = interval, xlab = xlab, ylab = ylab,
+               labels = labels, ...)
   stat <- stat[c("arm", "level", "score", "se")]
   names(stat) <- c("learner", "grain", "score", "se")
   invisible(stat)
@@ -51,6 +55,10 @@ plot.timesift_ladder <- function(x, col = NULL, interval = TRUE, ...) {
 #' @param x A `timesift` result.
 #' @param col One colour per learner, recycled.
 #' @param interval Draw the interval across responses.
+#' @param labels What to write under each representation on the axis: a character vector named
+#'   by representation, where one it does not name keeps its own name, or one unnamed label per
+#'   representation in order.
+#' @param xlab,ylab Axis titles.
 #' @param ... Passed to [graphics::plot()].
 #'
 #' @return The table the plot is drawn from, invisibly.
@@ -71,7 +79,8 @@ plot.timesift_ladder <- function(x, col = NULL, interval = TRUE, ...) {
 #' plot(fit)
 #'
 #' @export
-plot.timesift <- function(x, col = NULL, interval = TRUE, ...) {
+plot.timesift <- function(x, col = NULL, interval = TRUE, labels = NULL,
+                          xlab = "representation", ylab = x$metric, ...) {
   per_response <- .per_response(x)
   if (!nrow(per_response)) {
     stop("this run scored no cell, so there is nothing to draw.", call. = FALSE)
@@ -79,8 +88,8 @@ plot.timesift <- function(x, col = NULL, interval = TRUE, ...) {
   stat <- .curve_stats(per_response$learner, per_response$representation, per_response$score,
                        arms = unique(per_response$learner),
                        levels = unique(per_response$representation))
-  .draw_curves(stat, col = col, interval = interval, xlab = "representation",
-               ylab = x$metric, rule = .ensemble_estimate(x), ...)
+  .draw_curves(stat, col = col, interval = interval, xlab = xlab, ylab = ylab,
+               rule = .ensemble_estimate(x), labels = labels, ...)
   stat <- stat[c("arm", "level", "score", "se")]
   names(stat) <- c("learner", "representation", "score", "se")
   invisible(stat)
@@ -102,7 +111,7 @@ plot.timesift <- function(x, col = NULL, interval = TRUE, ...) {
   out
 }
 
-.draw_curves <- function(stat, col, interval, xlab, ylab, rule = NULL, ...) {
+.draw_curves <- function(stat, col, interval, xlab, ylab, rule = NULL, labels = NULL, ...) {
   levels <- unique(stat$level)
   arms <- unique(stat$arm)
   if (is.null(col)) {
@@ -120,7 +129,7 @@ plot.timesift <- function(x, col = NULL, interval = TRUE, ...) {
   args <- list(x = seq_along(levels), y = rep(NA_real_, length(levels)), ylim = span,
                xaxt = "n", xlab = xlab, ylab = ylab)
   do.call(graphics::plot, utils::modifyList(args, list(...)))
-  graphics::axis(1L, at = seq_along(levels), labels = levels)
+  graphics::axis(1L, at = seq_along(levels), labels = .axis_labels(levels, labels))
   graphics::grid(nx = NA, ny = NULL, col = "grey90", lty = 1L)
   if (ruled) {
     graphics::abline(h = rule, lty = 2L, col = "grey40", lwd = 2)
@@ -146,4 +155,21 @@ plot.timesift <- function(x, col = NULL, interval = TRUE, ...) {
                      lty = c(rep(1L, length(arms)), if (ruled) 2L), lwd = 2, bty = "n")
   }
   invisible(stat)
+}
+
+# The names written under the levels of a curve: the levels themselves, a label for each level a
+# named vector names, or one unnamed label per level in order.
+.axis_labels <- function(levels, labels) {
+  if (is.null(labels)) {
+    return(levels)
+  }
+  if (is.null(names(labels))) {
+    if (length(labels) != length(levels)) {
+      stop("`labels` without names needs one label per level (", length(levels), "), got ",
+           length(labels), ".", call. = FALSE)
+    }
+    return(as.character(labels))
+  }
+  out <- unname(labels[levels])
+  ifelse(is.na(out), levels, out)
 }

@@ -1,5 +1,27 @@
 # Changelog
 
+## timesift 0.6.2
+
+### New features
+
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a ladder
+  or a run takes `xlab`, `ylab` and `labels`, what is written under each
+  grain or representation; in R `xlab` and `ylab` stopped with “formal
+  argument matched by multiple actual arguments”, and in Python
+  `xlabel=` and `ylabel=` with “got multiple values”.
+- [`c()`](https://rdrr.io/r/base/c.html) binds built representations
+  into a
+  [`timesift_set()`](https://gillescolling.com/timesift/reference/timesift_set.md),
+  each under its argument name or, left unnamed, its grain.
+
+### Minor improvements
+
+- A ladder prints each learner’s best and lowest grain;
+  [`summary()`](https://rdrr.io/r/base/summary.html) gives every grain.
+- A learner’s settings and training, a selection’s interval and the
+  error raised when no learner can read any representation wrap at the
+  console width.
+
 ## timesift 0.6.1
 
 CRAN release: 2026-11-07

@@ -40,7 +40,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">timesift</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -190,24 +190,15 @@ of predictor space.</p>
 <p>How the targets are split, named but not yet drawn.</p>
 <p>Attributes:</p>
 <ul>
-<li>
-<code>kind</code> - str</li>
-<li>
-<code>v</code> - int</li>
-<li>
-<code>seed</code> - int</li>
-<li>
-<code>strata</code> - int</li>
-<li>
-<code>group</code> - str | None</li>
-<li>
-<code>folds</code> - object</li>
-<li>
-<code>by</code> - object</li>
-<li>
-<code>scale</code> - bool</li>
-<li>
-<code>repeats</code> - int</li>
+<li><p><code>kind</code> - str</p></li>
+<li><p><code>v</code> - int</p></li>
+<li><p><code>seed</code> - int</p></li>
+<li><p><code>strata</code> - int</p></li>
+<li><p><code>group</code> - str | None</p></li>
+<li><p><code>folds</code> - object</p></li>
+<li><p><code>by</code> - object</p></li>
+<li><p><code>scale</code> - bool</p></li>
+<li><p><code>repeats</code> - int</p></li>
 </ul>
 </div>
 <div class="section level2">
@@ -276,14 +267,10 @@ representation by unit and never by row: two tables of the same height
 are not two tables in the same order.</p>
 <p>Attributes:</p>
 <ul>
-<li>
-<code>fold</code> - np.ndarray</li>
-<li>
-<code>units</code> - tuple[str, …]</li>
-<li>
-<code>grouped</code> - bool</li>
-<li>
-<code>group</code> - tuple[str, …] | None</li>
+<li><p><code>fold</code> - np.ndarray</p></li>
+<li><p><code>units</code> - tuple[str, …]</p></li>
+<li><p><code>grouped</code> - bool</p></li>
+<li><p><code>group</code> - tuple[str, …] | None</p></li>
 </ul>
 <div class="section level3">
 <h3 id="Folds-v">
@@ -324,22 +311,14 @@ by position.</p>
 counts that decided it.</p>
 <p>Attributes:</p>
 <ul>
-<li>
-<code>variable</code> - np.ndarray</li>
-<li>
-<code>fold</code> - np.ndarray</li>
-<li>
-<code>n_occ</code> - np.ndarray</li>
-<li>
-<code>pres_train</code> - np.ndarray</li>
-<li>
-<code>abs_train</code> - np.ndarray</li>
-<li>
-<code>pres_test</code> - np.ndarray</li>
-<li>
-<code>abs_test</code> - np.ndarray</li>
-<li>
-<code>scorable</code> - np.ndarray</li>
+<li><p><code>variable</code> - np.ndarray</p></li>
+<li><p><code>fold</code> - np.ndarray</p></li>
+<li><p><code>n_occ</code> - np.ndarray</p></li>
+<li><p><code>pres_train</code> - np.ndarray</p></li>
+<li><p><code>abs_train</code> - np.ndarray</p></li>
+<li><p><code>pres_test</code> - np.ndarray</p></li>
+<li><p><code>abs_test</code> - np.ndarray</p></li>
+<li><p><code>scorable</code> - np.ndarray</p></li>
 </ul>
 <div class="section level3">
 <h3 id="Cells-is_scorable">

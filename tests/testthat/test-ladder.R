@@ -166,6 +166,31 @@ test_that("the plot returns what it drew", {
   unlink(path)
 })
 
+test_that("the plot takes axis titles and a label per grain", {
+  skip_on_cran()
+  f <- ladder_fixture()
+  lad <- grain_ladder(f$x, f$y, constant_learner(), folds = f$folds, verbose = FALSE)
+  grains <- unique(summary(lad)$grain)
+  path <- tempfile(fileext = ".png")
+  grDevices::png(path)
+  on.exit(unlink(path))
+  expect_no_error(plot(lad, xlab = "Grain", ylab = "Mean AUC",
+                       labels = stats::setNames(toupper(grains[1L]), grains[1L])))
+  expect_no_error(plot(lad, labels = toupper(grains)))
+  expect_error(plot(lad, labels = "one"), "one label per level")
+  grDevices::dev.off()
+  expect_equal(timesift:::.axis_labels(c("week", "month"), c(week = "Week")), c("Week", "month"))
+})
+
+test_that("a ladder prints each learner's best and lowest grain, its summary every grain", {
+  skip_on_cran()
+  f <- ladder_fixture()
+  lad <- grain_ladder(f$x, f$y, constant_learner(), folds = f$folds, verbose = FALSE)
+  out <- utils::capture.output(print(lad))
+  expect_match(out[3L], "best at .* lowest at ")
+  expect_lt(length(out), length(utils::capture.output(print(summary(lad)))) + 2L)
+})
+
 test_that("a ladder on which nothing was scorable reports no level rather than failing", {
   skip_on_cran()
   sim <- sim_series(n_unit = 24L, days = 40L)

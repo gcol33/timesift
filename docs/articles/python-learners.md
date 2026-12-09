@@ -846,20 +846,35 @@ How long to train, on what, and when to stop.
 Attributes:
 
 - `epochs` - int
+
 - `batch_size` - int
+
 - `learning_rate` - float
+
 - `weight_decay` - float
+
 - `optimizer` - str
+
 - `penalty` - float
+
 - `alpha` - float
+
 - `schedule` - str
+
 - `plateau_factor` - float
+
 - `plateau_patience` - int
+
 - `early_stopping` - float
+
 - `val_frac` - float
+
 - `device` - str
+
 - `seed` - int
+
 - `swa` - bool
+
 - `swa_start` - float
 
 ### `override()`
@@ -890,12 +905,19 @@ response and the matrix assembled from them.
 Attributes:
 
 - `name` - str
+
 - `fit` - Callable
+
 - `predict` - Callable
+
 - `needs` - tuple\[str, …\]
+
 - `params` - dict
+
 - `data` - object
+
 - `reads` - str
+
 - `multi` - str
 
 ### `require()`
@@ -996,7 +1018,9 @@ setting’s score.
 Attributes:
 
 - `model` - object
+
 - `chosen` - dict
+
 - `table` - list
 
 ## `register_tuning()`
