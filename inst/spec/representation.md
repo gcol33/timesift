@@ -506,6 +506,9 @@ One format for all three: CSV, UTF-8, a header row, `,` as the separator, no quo
 endings on every platform. Written the same way in either language, the same artifact gives the
 same bytes, so a round trip through a file is checkable and is checked.
 
+With no quoting, an identifier or a variable name holding a comma, a double quote or a line break
+has no writing that reads back as itself, and the writers refuse it.
+
 A number is written with `%.12g`: twelve significant digits, which renders `0` and `1` as `0` and
 `1` and carries any measurement a response holds. A logical is written `TRUE` or `FALSE`, and is
 read from either that or `1`/`0`.

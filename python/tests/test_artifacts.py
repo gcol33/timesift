@@ -16,6 +16,7 @@ import pytest
 from timesift import (Ladder, Response, fold_map, paired_contrast, read_cells, read_folds,
                        read_response, scorable_cells, tss_inflation, write_cells, write_folds,
                        write_response)
+from timesift.response import Folds
 from timesift.metrics import (TABLE_METRICS, average_precision, boyce_index, decision_threshold,
                                kappa_score, roc_auc, table_metric, tss)
 
@@ -87,6 +88,21 @@ def test_the_artifacts_are_written_with_lf_line_endings_and_twelve_significant_d
     assert b"\r" not in raw
     # Rows by the identifier under C collation, columns in the response's own order.
     assert raw.decode().splitlines() == ["id,v2,v1", "a,1,0.333333333333", "b,0,0.5"]
+
+
+def test_a_name_the_format_cannot_carry_is_refused_at_the_writer(tmp_path):
+    # The format has no quoting: before the check, a fold map of the units `a,7`, `b,8` and `c,9`
+    # read back as the units `a`, `b` and `c` in folds 7, 8 and 9.
+    path = tmp_path / "artifact.csv"
+    for bad in ("a,7", 'u"1', "two\nlines"):
+        f = Folds(fold=np.array([1, 2, 1]), units=(bad, "b", "c"))
+        with pytest.raises(ValueError, match="no quoting"):
+            write_folds(f, path)
+        y = Response(values=np.array([[0.0, 1.0], [1.0, 0.0]]), units=("u1", "u2"),
+                     variables=(bad, "sp2"))
+        with pytest.raises(ValueError, match="no quoting"):
+            write_response(y, path)
+        assert not path.exists()
 
 
 def test_a_unit_the_artifact_has_no_row_for_is_an_error_naming_it(tmp_path):

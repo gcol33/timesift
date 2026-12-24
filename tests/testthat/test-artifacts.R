@@ -54,6 +54,23 @@ test_that("the artifacts are written with LF line endings and twelve significant
                    c("id,v2,v1", "a,1,0.333333333333", "b,0,0.5"))
 })
 
+test_that("a name the format cannot carry is refused at the writer", {
+  dir <- temp_dir()
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  path <- file.path(dir, "artifact.csv")
+  # The format has no quoting: before the check, a fold map of the units `a,7`, `b,8` and `c,9`
+  # read back as the units `7`, `8` and `9`.
+  for (bad in c("a,7", "u\"1", "two\nlines")) {
+    f <- stats::setNames(c(1L, 2L, 1L), c(bad, "b", "c"))
+    expect_error(write_folds(f, path), "no quoting")
+    y <- matrix(c(0, 1, 1, 0), nrow = 2, dimnames = list(c("u1", "u2"), c(bad, "sp2")))
+    expect_error(write_response(y, path), "no quoting")
+    cells <- scorable_cells(y, c(u1 = 1L, u2 = 2L))
+    expect_error(write_cells(cells, path), "no quoting")
+    expect_false(file.exists(path))
+  }
+})
+
 test_that("a unit the artifact has no row for is an error naming it", {
   dir <- temp_dir()
   on.exit(unlink(dir, recursive = TRUE), add = TRUE)

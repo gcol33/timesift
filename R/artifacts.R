@@ -149,6 +149,10 @@ read_cells <- function(file) {
 # write.csv() would do most of this, and would also emit CRLF on Windows, which makes the bytes of
 # an artifact depend on the machine that wrote it. The bytes are the point, so they are written.
 .write_csv <- function(header, columns, file) {
+  .check_fields(header, "column name")
+  for (column in columns) {
+    .check_fields(column, "value")
+  }
   body <- paste0(paste(header, collapse = ","), "\n")
   if (length(columns[[1L]])) {
     rows <- do.call(paste, c(columns, list(sep = ",")))
@@ -158,6 +162,19 @@ read_cells <- function(file) {
   on.exit(close(con), add = TRUE)
   writeBin(charToRaw(enc2utf8(body)), con)
   invisible(file)
+}
+
+# The format has no quoting, so a field holding the separator, a double quote or a line break has
+# no writing that reads back as itself: `a,7` in the id column of a fold map reads back as the unit
+# `7` under whatever the next field held. It is refused at the writer, before a file exists.
+.check_fields <- function(fields, what) {
+  bad <- grep("[,\"\r\n]", fields, value = TRUE)
+  if (length(bad)) {
+    stop("the ", what, " `", bad[1L], "` holds a comma, a double quote or a line break, which ",
+         "the format cannot carry because it has no quoting. Rename it before writing.",
+         call. = FALSE)
+  }
+  invisible(TRUE)
 }
 
 .read_csv <- function(file, need) {

@@ -111,10 +111,25 @@ def _write(file, header, rows) -> Path:
     """csv.writer would do most of this, and would also need newline='' to keep from emitting CRLF
     on Windows, which makes the bytes of an artifact depend on the machine that wrote it. The bytes
     are the point, so they are written."""
-    body = ",".join(header) + "\n" + "".join(",".join(map(str, r)) + "\n" for r in rows)
+    rows = [tuple(map(str, r)) for r in rows]
+    _check_fields(header, "column name")
+    for r in rows:
+        _check_fields(r, "value")
+    body = ",".join(header) + "\n" + "".join(",".join(r) + "\n" for r in rows)
     path = Path(file)
     path.write_bytes(body.encode("utf-8"))
     return path
+
+
+def _check_fields(fields, what) -> None:
+    """The format has no quoting, so a field holding the separator, a double quote or a line break
+    has no writing that reads back as itself: ``a,7`` in the id column of a fold map reads back as
+    the unit ``a`` in fold 7. It is refused at the writer, before a file exists."""
+    for field in fields:
+        if any(c in field for c in ',"\r\n'):
+            raise ValueError(f"the {what} `{field}` holds a comma, a double quote or a line "
+                             "break, which the format cannot carry because it has no quoting. "
+                             "Rename it before writing.")
 
 
 def _read(file, need):
