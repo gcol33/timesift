@@ -122,11 +122,11 @@ abundance model.
 `metric` is `r_squared` (`1 - sum(e**2) / sum((y - mean(y))**2)`, NaN
 where `y` is constant), `pearson`, `rmse`, `mse`, `mae`, `max_error` or
 `poisson_deviance` (`mean(2 (y log(y / p) - (y - p)))`, the logarithm
-taken as zero at `y = 0`, NaN where a prediction is negative or is zero
-beside a count above zero). A comparison reads the highest score as the
-best, so the five errors are registered as `neg_rmse`, `neg_mse`,
-`neg_mae`, `neg_max_error` and `neg_poisson_deviance` with their sign
-reversed.
+taken as zero at `y = 0`, NaN where an observed value or a prediction is
+negative, or a prediction is zero beside a count above zero). A
+comparison reads the highest score as the best, so the five errors are
+registered as `neg_rmse`, `neg_mse`, `neg_mae`, `neg_max_error` and
+`neg_poisson_deviance` with their sign reversed.
 
 ## `ordinal_metric()`
 
@@ -207,6 +207,12 @@ somewhere else: a combination of arms, a model fitted outside the
 package, predictions read back from a file. A cell is one response in
 one fold, and the mask is computed from the response and the fold map
 alone, never from a model, which is what keeps two arms comparable.
+
+`p` is matched to the response by name where it carries names: a
+`Response`, a mapping or a data frame of one column per variable, whose
+`id` column, where it holds one, names the units. An array is read in
+the order of the response and has its shape, and so are the rows of a
+table without an `id`.
 
 ## `paired_contrast()`
 
@@ -308,6 +314,9 @@ level is optimistic on average, not a bound every reading sits above.
 Predictions distributed otherwise inflate by a different amount at the
 same skill, which is also why a paired difference is not free of it.
 
+Each `skill` is 0 or more and below 1. A skill of 1 is two classes that
+never overlap, which no finite separation of normal scores plants.
+
 ## `implied_skill()`
 
 ``` python
@@ -327,7 +336,9 @@ What population skill a level actually read is consistent with.
 for it; this inverts that map, under the distribution of predictions
 `tss_inflation` plants; a model whose predictions are distributed
 otherwise is inflated by a different amount. It does not correct a
-difference between two arms, whose inflations need not be equal.
+difference between two arms, whose inflations need not be equal. `grid`
+is the skills the map is measured on before interpolating between them,
+at least two, each 0 or more and below 1.
 
 ## `occlusion()`
 

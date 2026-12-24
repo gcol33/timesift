@@ -36,7 +36,9 @@ tss_inflation(y, folds, skill = c(0.6, 0.7, 0.9), replicates = 200L, seed = 1L)
 
 - skill:
 
-  Population skill values to simulate.
+  Population skill values to simulate, each 0 or more and below 1. A
+  skill of 1 is two classes that never overlap, which no finite
+  separation of normal scores plants.
 
 - replicates:
 

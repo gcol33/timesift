@@ -39,7 +39,7 @@ implied_skill(
 - grid:
 
   Population skills the forward map is measured on before interpolating
-  between them.
+  between them, at least two, each 0 or more and below 1.
 
 - replicates:
 

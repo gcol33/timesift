@@ -219,11 +219,12 @@ an abundance model.</p>
 <code>mse</code>, <code>mae</code>, <code>max_error</code> or
 <code>poisson_deviance</code>
 (<code>mean(2 (y log(y / p) - (y - p)))</code>, the logarithm taken as
-zero at <code>y = 0</code>, NaN where a prediction is negative or is
-zero beside a count above zero). A comparison reads the highest score as
-the best, so the five errors are registered as <code>neg_rmse</code>,
-<code>neg_mse</code>, <code>neg_mae</code>, <code>neg_max_error</code>
-and <code>neg_poisson_deviance</code> with their sign reversed.</p>
+zero at <code>y = 0</code>, NaN where an observed value or a prediction
+is negative, or a prediction is zero beside a count above zero). A
+comparison reads the highest score as the best, so the five errors are
+registered as <code>neg_rmse</code>, <code>neg_mse</code>,
+<code>neg_mae</code>, <code>neg_max_error</code> and
+<code>neg_poisson_deviance</code> with their sign reversed.</p>
 </div>
 <div class="section level2">
 <h2 id="ordinal_metric">
@@ -299,6 +300,11 @@ somewhere else: a combination of arms, a model fitted outside the
 package, predictions read back from a file. A cell is one response in
 one fold, and the mask is computed from the response and the fold map
 alone, never from a model, which is what keeps two arms comparable.</p>
+<p><code>p</code> is matched to the response by name where it carries
+names: a <code>Response</code>, a mapping or a data frame of one column
+per variable, whose <code>id</code> column, where it holds one, names
+the units. An array is read in the order of the response and has its
+shape, and so are the rows of a table without an <code>id</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="paired_contrast">
@@ -395,6 +401,9 @@ expectation: a level is optimistic on average, not a bound every reading
 sits above. Predictions distributed otherwise inflate by a different
 amount at the same skill, which is also why a paired difference is not
 free of it.</p>
+<p>Each <code>skill</code> is 0 or more and below 1. A skill of 1 is two
+classes that never overlap, which no finite separation of normal scores
+plants.</p>
 </div>
 <div class="section level2">
 <h2 id="implied_skill">
@@ -414,7 +423,9 @@ design reports for it; this inverts that map, under the distribution of
 predictions <code>tss_inflation</code> plants; a model whose predictions
 are distributed otherwise is inflated by a different amount. It does not
 correct a difference between two arms, whose inflations need not be
-equal.</p>
+equal. <code>grid</code> is the skills the map is measured on before
+interpolating between them, at least two, each 0 or more and below
+1.</p>
 </div>
 <div class="section level2">
 <h2 id="occlusion">

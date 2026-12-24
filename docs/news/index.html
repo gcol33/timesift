@@ -85,9 +85,16 @@
 <li>
 <code><a href="../reference/project.html">project()</a></code> leaves empty a chunk in which every cell loses its record after the first instant. Such a chunk stopped the projection with “<code>targets</code> holds no row” in R and “no readings to reduce” in Python, so whether a raster could be projected depended on <code>chunk</code>.</li>
 <li>
-<code><a href="../reference/score_predictions.html">score_predictions()</a></code> names the unit or the variable the predictions lack, and names predictions without names by the rule a response without names is named by. Two bare matrices stopped with “no ‘dimnames’ attribute for array” and a missing unit with “subscript out of bounds”.</li>
+<code><a href="../reference/score_predictions.html">score_predictions()</a></code> names the unit or the variable the predictions lack, and names predictions without names by the rule a response without names is named by. Two bare matrices stopped with “no ‘dimnames’ attribute for array” and a missing unit with “subscript out of bounds”. In Python predictions given as a <code>Response</code>, a mapping or a data frame are matched by name, where a data frame with its columns in another order was scored against the wrong variables, and an array of another shape than the response is refused.</li>
 <li>
-<code><a href="../reference/grain_matrix.html">grain_matrix()</a></code> says what <code>year_start</code> has to be when it is not one string, where two boundaries stopped with “the condition has length &gt; 1”.</li>
+<code><a href="../reference/grain_matrix.html">grain_matrix()</a></code> says what <code>year_start</code> has to be when it is not one string, where two boundaries stopped with “the condition has length &gt; 1” in R and an <code>AttributeError</code> in Python.</li>
+<li>
+<code><a href="../reference/tss_inflation.html">tss_inflation()</a></code> and <code><a href="../reference/implied_skill.html">implied_skill()</a></code> refuse a skill outside 0 to 1, with 1 itself outside, and <code><a href="../reference/simulate_records.html">simulate_records()</a></code> a setting that is not one number in its range. <code>tss_inflation(skill = 1)</code> stopped with “missing values and NaN’s not allowed if ‘na.rm’ is FALSE”, two prevalences with “‘length = 2’ in coercion to ‘logical(1)’”, and a negative standard deviation gave a response of missing values in R and was read as zero or by its size in Python.</li>
+<li>
+<code>regression_metric(metric = "poisson_deviance")</code> is <code>NA</code> where an observed value is negative, which has no Poisson deviance. It returned a number that took the logarithm as zero there, in R with the warning “NaNs produced”.</li>
+<li>
+<code>hierarchical(random = TRUE)</code> finds a unit’s intercept whether its identifier arrives as a number or as text. The unit of each target was written as <code>1e+05</code> in R and <code>100000.0</code> in Python while the rows of the same array were named <code>100000</code>, so a model fitted on numeric identifiers predicted the same units given as text at the population level. A fold table in R, and in Python a fold mapping and the <code>id</code> of a response, name a numeric unit by its digits too.</li>
+<li>Printing an <code><a href="../reference/ensemble.html">ensemble()</a></code> names the candidates its scope reads, “over all candidates” where it read “over the all candidates”.</li>
 </ul></div>
 </div>
     <div class="section level2">

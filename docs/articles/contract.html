@@ -1330,18 +1330,18 @@ and the greatest absolute of <code>e</code>, and
 <code>y = 0</code>; where <code>y</code> or <code>p</code> is constant
 the first two are <code>NA</code>, as is any metric where <code>p</code>
 holds a value that is not a number, and the Poisson deviance where
-<code>p</code> is negative or is zero beside a count above zero. For the
-ordinal metrics each prediction is read as the observed class nearest to
-it, the lower class on a tie, <code>m[i, j]</code> counts the units of
-observed class <code>j</code> read as class <code>i</code>, and with
-<code>k</code> the classes observed <code>accuracy</code> is
-<code>trace(m) / sum(m)</code>, <code>recall</code> is the sum of
-<code>m[j, j]</code> over the column sums, <code>precision</code> the
-sum of <code>m[i, i]</code> over the row sums, each over classes with a
-nonzero sum and divided by <code>k</code>, and <code>f1</code> is
-<code>2 P R / (P + R)</code> of the last two. The cells of a numeric
-head hold a cell scorable where each side of the split holds two
-distinct values.</p>
+<code>y</code> or <code>p</code> is negative or <code>p</code> is zero
+beside a count above zero. For the ordinal metrics each prediction is
+read as the observed class nearest to it, the lower class on a tie,
+<code>m[i, j]</code> counts the units of observed class <code>j</code>
+read as class <code>i</code>, and with <code>k</code> the classes
+observed <code>accuracy</code> is <code>trace(m) / sum(m)</code>,
+<code>recall</code> is the sum of <code>m[j, j]</code> over the column
+sums, <code>precision</code> the sum of <code>m[i, i]</code> over the
+row sums, each over classes with a nonzero sum and divided by
+<code>k</code>, and <code>f1</code> is <code>2 P R / (P + R)</code> of
+the last two. The cells of a numeric head hold a cell scorable where
+each side of the split holds two distinct values.</p>
 <p><code>pa_pool.csv</code>, <code>pa_presences.csv</code> and
 <code>pa_candidates.csv</code> hold a pool of 36 units on a six-by-six
 grid of longitude and latitude, five presences of which four are in the

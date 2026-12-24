@@ -61,10 +61,41 @@
   names the unit or the variable the predictions lack, and names
   predictions without names by the rule a response without names is
   named by. Two bare matrices stopped with “no ‘dimnames’ attribute for
-  array” and a missing unit with “subscript out of bounds”.
+  array” and a missing unit with “subscript out of bounds”. In Python
+  predictions given as a `Response`, a mapping or a data frame are
+  matched by name, where a data frame with its columns in another order
+  was scored against the wrong variables, and an array of another shape
+  than the response is refused.
 - [`grain_matrix()`](https://gillescolling.com/timesift/reference/grain_matrix.md)
   says what `year_start` has to be when it is not one string, where two
-  boundaries stopped with “the condition has length \> 1”.
+  boundaries stopped with “the condition has length \> 1” in R and an
+  `AttributeError` in Python.
+- [`tss_inflation()`](https://gillescolling.com/timesift/reference/tss_inflation.md)
+  and
+  [`implied_skill()`](https://gillescolling.com/timesift/reference/implied_skill.md)
+  refuse a skill outside 0 to 1, with 1 itself outside, and
+  [`simulate_records()`](https://gillescolling.com/timesift/reference/simulate_records.md)
+  a setting that is not one number in its range.
+  `tss_inflation(skill = 1)` stopped with “missing values and NaN’s not
+  allowed if ‘na.rm’ is FALSE”, two prevalences with “‘length = 2’ in
+  coercion to ‘logical(1)’”, and a negative standard deviation gave a
+  response of missing values in R and was read as zero or by its size in
+  Python.
+- `regression_metric(metric = "poisson_deviance")` is `NA` where an
+  observed value is negative, which has no Poisson deviance. It returned
+  a number that took the logarithm as zero there, in R with the warning
+  “NaNs produced”.
+- `hierarchical(random = TRUE)` finds a unit’s intercept whether its
+  identifier arrives as a number or as text. The unit of each target was
+  written as `1e+05` in R and `100000.0` in Python while the rows of the
+  same array were named `100000`, so a model fitted on numeric
+  identifiers predicted the same units given as text at the population
+  level. A fold table in R, and in Python a fold mapping and the `id` of
+  a response, name a numeric unit by its digits too.
+- Printing an
+  [`ensemble()`](https://gillescolling.com/timesift/reference/ensemble.md)
+  names the candidates its scope reads, “over all candidates” where it
+  read “over the all candidates”.
 
 ## timesift 0.6.2
 
