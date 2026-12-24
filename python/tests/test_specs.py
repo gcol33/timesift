@@ -342,6 +342,39 @@ def test_grouping_does_not_move_the_map_a_plain_call_draws():
         2, 4, 4, 2, 3, 2, 1, 3, 1, 3, 1, 3, 2, 2, 1, 4, 4, 1, 1, 2, 3, 4, 4, 3]
 
 
+def test_a_stratifying_value_or_a_count_the_deal_cannot_use_is_refused_by_name():
+    values = np.random.default_rng(7).integers(0, 2, size=(20, 4)).astype(float)
+    y = Response(values=values, units=tuple(f"u{i:02d}" for i in range(20)),
+                 variables=tuple("abcd"))
+    by = np.arange(20.0)
+    # A unit without a stratifying value has no stratum to be dealt from.
+    holed = by.copy()
+    holed[2] = np.nan
+    with pytest.raises(ValueError, match="`by` must be one finite number per unit.*1 value is "
+                                         "missing.*first at unit u02"):
+        fold_map(y, v=4, by=holed)
+    with pytest.raises(ValueError, match="2 values are missing.*first at unit u01"):
+        fold_map(y, v=4, by=[0.0, np.inf, 2.0, None] + list(range(4, 20)))
+    with pytest.raises(ValueError, match="`by` must be one finite number"):
+        fold_map(y, v=4, by=["high"] * 20)
+    with pytest.raises(ValueError, match="one value per unit"):
+        fold_map(y, v=4, by=by[1:])
+
+    for bad in (float("nan"), None, 2.5, [2, 3], "3", 0, -1, float("inf"), True):
+        with pytest.raises(ValueError, match="`strata` is one whole number of 1 or more"):
+            fold_map(y, v=4, strata=bad)
+        with pytest.raises(ValueError, match="`strata` is one whole number of 1 or more"):
+            cv(strata=bad)
+    for bad in (float("nan"), None, 2.5, "3", 1, True):
+        with pytest.raises(ValueError, match="`v` is one whole number of 2 or more"):
+            fold_map(y, v=bad)
+        with pytest.raises(ValueError, match="`v` is one whole number of 2 or more"):
+            cv(v=bad)
+    # A count written as a float is the count, as it is in R.
+    assert fold_map(y, v=4.0, strata=3.0).fold.tolist() == fold_map(y, v=4, strata=3).fold.tolist()
+    assert cv(v=4.0).v == 4
+
+
 def test_a_group_needs_one_value_per_unit():
     y = Response(values=np.eye(4), units=PLOTS, variables=tuple("abcd"))
     with pytest.raises(ValueError, match="`group` must have one value per unit"):

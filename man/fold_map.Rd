@@ -16,7 +16,8 @@ the row names or in a leading character or factor column.}
 
 \item{strata}{Number of strata, or \code{1} for no stratification.}
 
-\item{by}{A numeric vector of length \code{nrow(y)} to stratify on instead of richness.}
+\item{by}{A numeric vector of length \code{nrow(y)} to stratify on instead of richness, without
+missing or infinite values.}
 
 \item{group}{A vector of length \code{nrow(y)}. Rows sharing a value land in one fold, which is what
 repeated targets on one unit through time need: a unit split across folds would put the same

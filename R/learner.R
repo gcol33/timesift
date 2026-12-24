@@ -124,7 +124,7 @@ print.timesift_learner_ref <- function(x, ...) {
 }
 
 .check_count <- function(v, name, least) {
-  if (!is.numeric(v) || length(v) != 1L || is.na(v) || v != round(v) || v < least) {
+  if (!is.numeric(v) || length(v) != 1L || !is.finite(v) || v != round(v) || v < least) {
     stop("`", name, "` is one whole number of ", least, " or more, got ", .describe(v), ".",
          call. = FALSE)
   }

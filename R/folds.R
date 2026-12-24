@@ -21,7 +21,8 @@
 #' @param v Number of folds.
 #' @param seed Random seed, fixed so the map is reproducible.
 #' @param strata Number of strata, or `1` for no stratification.
-#' @param by A numeric vector of length `nrow(y)` to stratify on instead of richness.
+#' @param by A numeric vector of length `nrow(y)` to stratify on instead of richness, without
+#'   missing or infinite values.
 #' @param group A vector of length `nrow(y)`. Rows sharing a value land in one fold, which is what
 #'   repeated targets on one unit through time need: a unit split across folds would put the same
 #'   unit on both sides of a split and the held-out score would be read on rows the model had
@@ -40,10 +41,8 @@
 fold_map <- function(y, v = 10L, seed = 1L, strata = 5L, by = NULL, group = NULL) {
   y <- .as_response(y)
   n <- nrow(y)
-  value <- if (is.null(by)) rowSums(y) else as.numeric(by)
-  if (length(value) != n) {
-    stop("`by` must have one value per unit, got ", length(value), " for ", n, ".", call. = FALSE)
-  }
+  .check_count(strata, "strata", 1L)
+  value <- .stratifying_value(by, y)
   # A row on its own is a group of one, so grouping is the general case and there is one dealing
   # path rather than one per setting. A group's stratifying value is the mean of its rows'.
   key <- .group_key(group, n)
@@ -58,6 +57,31 @@ fold_map <- function(y, v = 10L, seed = 1L, strata = 5L, by = NULL, group = NULL
             strata = as.integer(strata), grouped = !is.null(group),
             group = if (is.null(group)) NULL else as.character(group),
             class = "timesift_folds")
+}
+
+# What the strata are cut on, one finite number per unit: the richness of the response, or `by`.
+# A value that is missing has no stratum to fall in, and the quantile cuts are not defined on one
+# that is infinite, so either is refused by the unit that holds it.
+.stratifying_value <- function(by, y) {
+  if (is.null(by)) {
+    value <- rowSums(y)
+    what <- "the row sums of the response"
+  } else {
+    if (length(by) != nrow(y)) {
+      stop("`by` must have one value per unit, got ", length(by), " for ", nrow(y), ".",
+           call. = FALSE)
+    }
+    value <- suppressWarnings(as.numeric(by))
+    what <- "`by`"
+  }
+  bad <- which(!is.finite(value))
+  if (length(bad)) {
+    stop(what, " must be one finite number per unit to stratify on, and ",
+         .plural(length(bad), "value"), if (length(bad) == 1L) " is" else " are",
+         " missing or not a finite number, first at unit ", rownames(y)[bad[1L]], ".",
+         call. = FALSE)
+  }
+  value
 }
 
 # The grouping a fold map carries, in the row order of `units`, or NULL where it carries none.
@@ -152,6 +176,7 @@ grouped_cv <- function(group, v = 10L, seed = 1L, repeats = 1L) {
 .resampling <- function(method, v, seed, strata, group, by = NULL, scale = FALSE,
                         repeats = 1L) {
   .check_count(repeats, "repeats", 1L)
+  .check_count(strata, "strata", 1L)
   if (!is.numeric(v) || length(v) != 1L || !is.finite(v) || v != round(v) || v < 2L) {
     stop("`v` must be a whole fold count of 2 or more, got ", .describe(v), ".", call. = FALSE)
   }

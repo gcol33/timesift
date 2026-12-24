@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from ._checks import whole_number
 from .representation import _unit_names
 
 
@@ -178,14 +179,17 @@ def fold_map(y: Response, v: int = 10, seed: int = 1, strata: int = 5, by=None,
     is then made over the groups rather than over the units, and a group carries the mean of the
     stratifying value of the units in it.
 
+    ``by`` stratifies on one finite number per unit instead of the richness of the response, and
+    ``strata`` is how many strata it is cut into, 1 for none.
+
     The stream is numpy's, so a map built here is not the map the R side builds from the same seed.
     Where both languages must see identical splits, build the map once, write it with
     ``write_folds`` and read it in the other with ``read_folds``.
     """
     n = y.values.shape[0]
-    value = y.values.sum(axis=1) if by is None else np.asarray(by, dtype=np.float64)
-    if len(value) != n:
-        raise ValueError(f"`by` must have one value per unit, got {len(value)} for {n}")
+    v = whole_number(v, "v", 2)
+    strata = whole_number(strata, "strata", 1)
+    value = _stratifying_value(by, y)
     if group is None:
         return Folds(fold=_deal(_strata_of(value, strata), v, seed, "units"), units=y.units)
     key, index = _group_index(group, n)
@@ -195,6 +199,33 @@ def fold_map(y: Response, v: int = 10, seed: int = 1, strata: int = 5, by=None,
     return Folds(fold=_deal(_strata_of(_group_means(value, index), strata), v, seed,
                             "groups")[index],
                  units=y.units, grouped=True, group=tuple(key.tolist()))
+
+
+def _stratifying_value(by, y: Response) -> np.ndarray:
+    """What the strata are cut on, one finite number per unit: the richness of the response, or
+    ``by``. A value that is missing has no stratum to fall in, and the quantile cuts are not
+    defined on one that is infinite, so either is refused by the unit that holds it."""
+    n = y.values.shape[0]
+    if by is None:
+        value, what = y.values.sum(axis=1), "the row sums of the response"
+    else:
+        if np.ndim(by) != 1 or len(by) != n:
+            raise ValueError(f"`by` must have one value per unit, got {np.size(by)} for {n}")
+        value, what = np.asarray([_number(b) for b in by], dtype=np.float64), "`by`"
+    bad = np.flatnonzero(~np.isfinite(value))
+    if len(bad):
+        raise ValueError(f"{what} must be one finite number per unit to stratify on, and "
+                         f"{len(bad)} value{' is' if len(bad) == 1 else 's are'} missing or not "
+                         f"a finite number, first at unit {y.units[bad[0]]}")
+    return value
+
+
+def _number(x) -> float:
+    """``x`` as a number, and a missing value where it is not one."""
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return float("nan")
 
 
 def kd_blocks(x, v: int) -> np.ndarray:

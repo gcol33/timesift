@@ -77,6 +77,32 @@ test_that("a fold count that is not one whole number is refused", {
   expect_false(anyNA(unclass(fold_map(y, v = 4))))
 })
 
+test_that("a stratifying value or a count of strata the deal cannot use is refused by name", {
+  y <- sim_response(sim_series(n_unit = 20L, days = 2L))
+  by <- as.numeric(seq_len(nrow(y)))
+  # A unit without a stratifying value has no stratum to be dealt from.
+  expect_error(fold_map(y, v = 4L, by = replace(by, 3L, NA)),
+               paste0("`by` must be one finite number per unit.*1 value is missing.*first at ",
+                      "unit ", rownames(y)[3L]))
+  expect_error(fold_map(y, v = 4L, by = replace(by, c(2L, 5L), c(Inf, NaN))),
+               paste0("2 values are missing.*first at unit ", rownames(y)[2L]))
+  expect_error(fold_map(y, v = 4L, by = rep("high", nrow(y))), "`by` must be one finite number")
+  expect_error(fold_map(y, v = 4L, by = by[-1L]), "one value per unit")
+
+  for (bad in list(NA, NA_integer_, 2.5, c(2, 3), "3", 0, -1, Inf, NULL)) {
+    expect_error(fold_map(y, v = 4L, strata = bad), "`strata` is one whole number of 1 or more")
+    expect_error(cv(strata = bad), "`strata` is one whole number of 1 or more")
+  }
+  expect_identical(unclass(fold_map(y, v = 4L, strata = 3)),
+                   unclass(fold_map(y, v = 4L, strata = 3L)))
+
+  # Through `cv(by = )` the value is a column of the targets, and is refused the same way.
+  targets <- data.frame(id = rownames(y), elevation = replace(by, 7L, NA))
+  tf <- list(label = rownames(y), order = seq_len(nrow(y)))
+  expect_error(.as_fold_map(cv(v = 4L, by = "elevation"), y, targets, tf),
+               paste0("`by` must be one finite number.*first at unit ", rownames(y)[7L]))
+})
+
 test_that("a stratum holding a single unit does not take the whole map with it", {
   y <- matrix(rbinom(60, 1L, 0.3), nrow = 60,
               dimnames = list(sprintf("u%02d", 1:60), "v1"))

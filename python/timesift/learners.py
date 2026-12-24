@@ -19,6 +19,7 @@ from typing import Callable
 
 import numpy as np
 
+from ._checks import whole_number as _whole
 from .control import CONTROL_SETTINGS, as_control, check_settings
 from .registry import get_learner
 from .representation import TimesiftMatrix
@@ -1391,12 +1392,6 @@ def _envelope_fit(x, y, quantile, head, variables, **_):
 def _envelope_predict(model, x):
     from ._envelope import envelope_predict
     return _predict_columns(model["models"], flatten(x), envelope_predict)
-
-
-def _whole(v, name, least):
-    if isinstance(v, bool) or not isinstance(v, (int, float, np.integer, np.floating)) \
-            or not float(v).is_integer() or v < least:
-        raise ValueError(f"`{name}` is one whole number of {least} or more, got {v!r}.")
 
 
 def mars(data=None, degree=1, penalty=None, max_terms=None, min_gain=0.001, minspan=0, endspan=0,
