@@ -70,6 +70,24 @@ test_that("a cell with a missing input is missing in every layer", {
   expect_false(anyNA(values[-c(2L, 11L), ]))
 })
 
+test_that("a chunk of cells whose record breaks off is left empty", {
+  skip_on_cran()
+  case <- projection_case()
+  fit <- projection_fit(case)
+  whole <- terra::values(project(fit, series = case$raster, candidate = "rd / month"))
+  # Cell 7 loses one reading after the first instant, which is the instant the mask reads.
+  broken <- terra::deepcopy(case$raster)
+  readings <- terra::values(broken)
+  readings[7L, 50L] <- NA
+  terra::values(broken) <- readings
+  terra::time(broken) <- terra::time(case$raster)
+  for (chunk in c(5000L, 1L)) {
+    got <- terra::values(project(fit, series = broken, candidate = "rd / month", chunk = chunk))
+    expect_true(all(is.na(got[7L, ])))
+    expect_equal(got[-7L, ], whole[-7L, ])
+  }
+})
+
 test_that("binary and spread maps follow predict", {
   skip_on_cran()
   case <- projection_case()

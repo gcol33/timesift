@@ -73,6 +73,21 @@ def test_a_cell_with_a_missing_input_is_missing_in_every_layer():
     assert np.isfinite(np.delete(values, [1, 10], axis=1)).all()
 
 
+def test_a_chunk_of_cells_whose_record_breaks_off_is_left_empty():
+    temp, _, targets, series, n, _ = case()
+    fit = run_for(targets, series, [mean_reader()])
+    whole = project(fit, series=temp, candidate="rd / month").values.reshape(2, n)
+    # Cell 6 loses one reading after the first instant, which is the instant the mask reads.
+    broken = temp.copy(deep=True)
+    flat = broken.values.reshape(broken.shape[0], n)
+    flat[49, 6] = np.nan
+    broken.values[...] = flat.reshape(broken.shape)
+    for chunk in (5000, 1):
+        got = project(fit, series=broken, candidate="rd / month", chunk=chunk).values.reshape(2, n)
+        assert np.isnan(got[:, 6]).all()
+        assert np.allclose(np.delete(got, 6, axis=1), np.delete(whole, 6, axis=1))
+
+
 def test_binary_and_spread_maps_follow_predict():
     temp, _, targets, series, n, _ = case()
     fit = run_for(targets, series, [mean_reader()])

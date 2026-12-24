@@ -75,6 +75,9 @@ project <- function(fit, series = NULL, static = NULL, candidate = "ensemble",
   out <- NULL
   for (piece in pieces) {
     p <- .project_chunk(fit, inputs, piece, candidate, type, ...)
+    if (is.null(p)) {
+      next
+    }
     if (is.null(out)) {
       layers <- colnames(p)
       out <- matrix(NA_real_, nrow = total, ncol = length(layers), dimnames = list(NULL, layers))
@@ -159,6 +162,12 @@ project <- function(fit, series = NULL, static = NULL, candidate = "ensemble",
     read <- lapply(inputs$series, function(r) as.matrix(r[cells]))
     keep <- Reduce(`&`, lapply(read, stats::complete.cases))
     targets <- targets[keep, , drop = FALSE]
+    # The mask reads a record's first instant alone, so a chunk can hold nothing but cells whose
+    # record breaks off later. Those cells stay empty in the map, as they do in a chunk that
+    # holds other cells beside them.
+    if (!nrow(targets)) {
+      return(NULL)
+    }
     for (v in names(read)) {
       m <- read[[v]][keep, , drop = FALSE]
       when <- terra::time(inputs$series[[v]])

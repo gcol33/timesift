@@ -76,9 +76,13 @@ def project(fit, series=None, static=None, candidate: str = "ensemble", type: st
         piece = cells[start:start + int(chunk)]
         kept, p = _project_chunk(fit, spec, flat_static, flat_series, records, piece, candidate,
                                  type, kwargs)
+        if p is None:
+            continue
         if out is None:
             out = np.full((total,) + p.shape[1:], np.nan)
         out[kept] = p
+    if out is None:
+        raise ValueError("no cell holds a value in every input, so there is nothing to predict")
     variables = list(fit.y.variables)
     coords = {d: template[d] for d in dims if d in template.coords}
     if type == "spread":
@@ -162,6 +166,11 @@ def _project_chunk(fit, spec, flat_static, flat_series, records, cells, candidat
         keep = np.ones(len(cells), dtype=bool)
         for v in flat_series.values():
             keep &= np.isfinite(v[:, cells]).all(axis=0)
+        # The mask reads a record's first instant alone, so a chunk can hold nothing but cells
+        # whose record breaks off later. Those cells stay empty in the map, as they do in a chunk
+        # that holds other cells beside them.
+        if not keep.any():
+            return cells[:0], None
         if not keep.all():
             targets = {k: np.asarray(v)[keep] for k, v in targets.items()}
             ids = [i for i, k in zip(ids, keep) if k]
