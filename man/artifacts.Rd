@@ -55,6 +55,11 @@ format.
 The format is normative and is given in \code{inst/spec/representation.md}: CSV, UTF-8, a header
 row, no quoting, LF line endings on every platform, numbers at twelve significant digits, and
 rows ordered by the identifier under C collation.
+
+With no quoting, a file another tool wrote with quoted fields, as \code{write.csv()} does by
+default, is refused by the readers with the line that holds the quote, and so is a row with
+more or fewer fields than the header. A fold table built by hand needs no file: \code{resampling}
+takes it directly.
 }
 \examples{
 set.seed(1)

@@ -509,6 +509,13 @@ same bytes, so a round trip through a file is checkable and is checked.
 With no quoting, an identifier or a variable name holding a comma, a double quote or a line break
 has no writing that reads back as itself, and the writers refuse it.
 
+The readers take a file as the writers leave it and interpret nothing beyond that: a line ends at
+the line break, a field at the comma, and every other character belongs to the field. A file
+holding a double quote was written by another tool under a quoting rule and is refused, as is a
+row whose field count differs from the header's, a column named twice, and a file that is not
+UTF-8. A carriage return before the line break, a byte order mark at the start of the file and an
+empty line are dropped, since a checkout or an editor adds them without touching the content.
+
 A number is written with `%.12g`: twelve significant digits, which renders `0` and `1` as `0` and
 `1` and carries any measurement a response holds. A logical is written `TRUE` or `FALSE`, and is
 read from either that or `1`/`0`.

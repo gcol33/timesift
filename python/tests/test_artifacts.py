@@ -137,6 +137,51 @@ def test_a_malformed_artifact_is_refused_rather_than_read_as_something_else(tmp_
         read_folds(tmp_path / "absent.csv")
 
 
+def test_a_file_is_read_as_the_format_is_written_with_nothing_interpreted_beyond_it(tmp_path):
+    path = tmp_path / "artifact.csv"
+
+    def put(content):
+        path.write_bytes(content)
+        return path
+
+    # A quoted field is another tool's writing: read under a quoting rule, `"a,7"` is one unit, and
+    # read without one it is two fields, so the file is refused by the line that holds the quote.
+    with pytest.raises(ValueError, match="double quote on line 2"):
+        read_folds(put(b'id,fold\n"a,7",1\nb,2\n'))
+    with pytest.raises(ValueError, match="double quote on line 1"):
+        read_folds(put(b'"id","fold"\n"a",1\n'))
+    with pytest.raises(ValueError, match="no quoting"):
+        read_response(put(b'id,sp1\nu"1,0\n'))
+
+    # Every other character is the field's own.
+    assert read_folds(put(b"id,fold\nit's,1\na#1,2\n a ,1\n")).units == ("it's", "a#1", " a ")
+
+    # A row is as wide as the header, and a column is named once.
+    with pytest.raises(ValueError, match="3 fields on line 2 under a header of 2"):
+        read_folds(put(b"id,fold\na,1,9\nb,2\n"))
+    with pytest.raises(ValueError, match="1 field on line 4 under a header of 2"):
+        read_folds(put(b"id,fold\na,1\n\nb\n"))
+    with pytest.raises(ValueError, match="names the column fold more than once"):
+        read_folds(put(b"id,fold,fold\na,1,2\n"))
+    with pytest.raises(ValueError, match="names the column sp1 more than once"):
+        read_response(put(b"id,sp1,sp1\na,1,0\n"))
+
+    # What a checkout or an editor adds around the content is dropped: CRLF line endings, a byte
+    # order mark, an empty line.
+    assert read_folds(put(b"\xef\xbb\xbfid,fold\r\nb,2\r\n\r\na,1\r\n")).as_dict() == \
+        {"b": 2, "a": 1}
+    with pytest.raises(ValueError, match="not a number"):
+        read_response(put(b"id,sp1,sp2\na,1,\n"))
+    assert read_response(put(b"id,sp1,sp2\n")).values.shape == (0, 2)
+
+    # The format is UTF-8, on every platform and in every locale.
+    assert read_response(put("id,sp1\n\u00e9t\u00e9,1\n".encode())).units == ("\u00e9t\u00e9",)
+    with pytest.raises(ValueError, match="not UTF-8"):
+        read_response(put(b"id,sp1\n\xe9t\xe9,1\n"))
+    with pytest.raises(ValueError, match="not UTF-8"):
+        read_folds(put(b"\xff\xfei\x00d\x00"))
+
+
 def test_the_scorable_mask_the_fixtures_pin_is_the_mask_this_implementation_builds(artifacts):
     y, f = artifacts
     expected = read_cells(FIXTURES / "cells.csv")

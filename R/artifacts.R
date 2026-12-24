@@ -20,6 +20,11 @@
 #' row, no quoting, LF line endings on every platform, numbers at twelve significant digits, and
 #' rows ordered by the identifier under C collation.
 #'
+#' With no quoting, a file another tool wrote with quoted fields, as `write.csv()` does by
+#' default, is refused by the readers with the line that holds the quote, and so is a row with
+#' more or fewer fields than the header. A fold table built by hand needs no file: `resampling`
+#' takes it directly.
+#'
 #' @param x A fold map from [fold_map()], or any named integer vector.
 #' @param y A response matrix, as [scorable_cells()] takes one.
 #' @param cells A mask from [scorable_cells()].
@@ -96,7 +101,7 @@ read_response <- function(file, units = NULL) {
     stop(basename(file), " holds an id column and no variable.", call. = FALSE)
   }
   out <- matrix(suppressWarnings(as.numeric(unlist(d[vars], use.names = FALSE))),
-                nrow = length(d$id), dimnames = list(d$id, vars))
+                nrow = length(d$id), ncol = length(vars), dimnames = list(d$id, vars))
   if (anyNA(out)) {
     stop(basename(file), " holds a value that is not a number.", call. = FALSE)
   }
@@ -177,19 +182,61 @@ read_cells <- function(file) {
   invisible(TRUE)
 }
 
+# The reader takes the format as the writer leaves it and interprets nothing beyond it: lines end
+# at the line break, fields at the comma, and every other character is the field's own. A double
+# quote is in no file the writers produce, so a file holding one was quoted by another tool and is
+# refused rather than read under a quoting rule the format does not have. A carriage return before
+# the line break and a byte order mark at the start are what a checkout or an editor adds to a
+# file without touching its content, and are dropped. Returns the columns as character vectors
+# named by the header.
 .read_csv <- function(file, need) {
   if (!file.exists(file)) {
     stop("no file at ", file, ".", call. = FALSE)
   }
-  # na.strings is emptied so a unit or a variable literally called NA reads as its own name
-  # rather than as a missing value.
-  d <- utils::read.csv(file, stringsAsFactors = FALSE, colClasses = "character",
-                       check.names = FALSE, na.strings = character(0))
-  missing <- setdiff(need, names(d))
-  if (length(missing)) {
-    stop(basename(file), " has no ", paste(missing, collapse = " and "), " column.", call. = FALSE)
+  name <- basename(file)
+  lines <- .artifact_lines(file, name)
+  quoted <- grep("\"", lines, fixed = TRUE)
+  if (length(quoted)) {
+    stop(name, " holds a double quote on line ", names(lines)[quoted[1L]], ". The format has ",
+         "no quoting, so a file written with quoted fields is not read: write it without ",
+         "quoting, or with `write_folds()` and its siblings.", call. = FALSE)
   }
-  d
+  # strsplit() drops a trailing empty field, which the closing separator keeps.
+  fields <- strsplit(paste0(lines, ","), ",", fixed = TRUE)
+  header <- if (length(fields)) fields[[1L]] else character(0)
+  missing <- setdiff(need, header)
+  if (length(missing)) {
+    stop(name, " has no ", paste(missing, collapse = " and "), " column.", call. = FALSE)
+  }
+  duplicated_at <- anyDuplicated(header)
+  if (duplicated_at) {
+    stop(name, " names the column ", header[duplicated_at], " more than once.", call. = FALSE)
+  }
+  rows <- fields[-1L]
+  uneven <- which(lengths(rows) != length(header))
+  if (length(uneven)) {
+    stop(name, " holds ", .plural(length(rows[[uneven[1L]]]), "field"), " on line ",
+         names(lines)[uneven[1L] + 1L], " under a header of ", length(header), ".", call. = FALSE)
+  }
+  values <- matrix(as.character(unlist(rows, use.names = FALSE)), ncol = length(header),
+                   byrow = TRUE)
+  stats::setNames(lapply(seq_along(header), function(j) values[, j]), header)
+}
+
+# The lines of an artifact that hold anything, named by their line number in the file.
+.artifact_lines <- function(file, name) {
+  bytes <- readBin(file, "raw", file.size(file))
+  if (length(bytes) >= 3L && identical(bytes[1:3], as.raw(c(0xEF, 0xBB, 0xBF)))) {
+    bytes <- bytes[-(1:3)]
+  }
+  text <- if (any(bytes == as.raw(0L))) NA_character_ else rawToChar(bytes)
+  if (is.na(text) || !validUTF8(text)) {
+    stop(name, " is not UTF-8 text, which is what the format is written in.", call. = FALSE)
+  }
+  Encoding(text) <- "UTF-8"
+  lines <- sub("\\r$", "", strsplit(text, "\n", fixed = TRUE)[[1L]])
+  names(lines) <- seq_along(lines)
+  lines[nzchar(lines)]
 }
 
 .as_logical <- function(v, file) {

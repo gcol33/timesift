@@ -12,11 +12,13 @@ a fold map built in either language is usable in the other without the caller kn
 The format is normative and is given in ``inst/spec/representation.md``: CSV, UTF-8, a header row,
 no quoting, LF line endings on every platform, numbers at twelve significant digits, and rows
 ordered by the identifier under C collation.
+
+With no quoting, a file another tool wrote with quoted fields is refused by the readers with the
+line that holds the quote, and so is a row with more or fewer fields than the header.
 """
 
 from __future__ import annotations
 
-import csv
 from pathlib import Path
 
 import numpy as np
@@ -40,7 +42,7 @@ def write_folds(x, file) -> Path:
 
 def read_folds(file, units=None) -> Folds:
     """Read a fold map somebody else built, optionally aligned to a representation's units."""
-    rows = _read(file, ("id", "fold"))
+    _, rows = _read(file, ("id", "fold"))
     ids = [r["id"] for r in rows]
     if len(set(ids)) != len(ids):
         seen = set()
@@ -60,8 +62,8 @@ def write_response(y: Response, file) -> Path:
 
 def read_response(file, units=None) -> Response:
     """Read a response matrix. The columns after ``id`` are the variables, in the file's order."""
-    rows = _read(file, ("id",))
-    variables = tuple(k for k in rows[0] if k != "id") if rows else ()
+    header, rows = _read(file, ("id",))
+    variables = tuple(k for k in header if k != "id")
     if not variables:
         raise ValueError(f"{Path(file).name} holds an id column and no variable")
     values = np.asarray([[_float(r[v], file) for v in variables] for r in rows], dtype=np.float64)
@@ -83,7 +85,7 @@ def write_cells(cells: Cells, file) -> Path:
 
 def read_cells(file) -> Cells:
     """Read a scorable mask the other language computed."""
-    rows = _read(file, CELL_COLUMNS)
+    _, rows = _read(file, CELL_COLUMNS)
     column = {nm: np.asarray([_int(r[nm], file, nm) for r in rows], dtype=np.int64)
               for nm in CELL_COLUMNS[1:7]}
     return Cells(variable=np.asarray([r["variable"] for r in rows]),
@@ -133,16 +135,52 @@ def _check_fields(fields, what) -> None:
 
 
 def _read(file, need):
+    """The header and the rows of an artifact, each row a mapping of column to field.
+
+    The reader takes the format as the writer leaves it and interprets nothing beyond it: lines end
+    at the line break, fields at the comma, and every other character is the field's own. A double
+    quote is in no file the writers produce, so a file holding one was quoted by another tool and
+    is refused rather than read under a quoting rule the format does not have. A carriage return
+    before the line break and a byte order mark at the start are what a checkout or an editor adds
+    to a file without touching its content, and are dropped."""
     path = Path(file)
     if not path.exists():
         raise FileNotFoundError(f"no file at {file}")
-    with path.open(newline="", encoding="utf-8") as fh:
-        rows = list(csv.DictReader(fh))
-    have = set(rows[0]) if rows else set()
-    missing = [nm for nm in need if nm not in have]
+    lines = _lines(path)
+    for number, line in lines:
+        if '"' in line:
+            raise ValueError(f"{path.name} holds a double quote on line {number}. The format has "
+                             "no quoting, so a file written with quoted fields is not read: "
+                             "write it without quoting, or with `write_folds()` and its siblings.")
+    header = tuple(lines[0][1].split(",")) if lines else ()
+    missing = [nm for nm in need if nm not in header]
     if missing:
         raise ValueError(f"{path.name} has no {' and '.join(missing)} column")
-    return rows
+    twice = next((nm for i, nm in enumerate(header) if nm in header[:i]), None)
+    if twice is not None:
+        raise ValueError(f"{path.name} names the column {twice} more than once")
+    rows = []
+    for number, line in lines[1:]:
+        fields = line.split(",")
+        if len(fields) != len(header):
+            raise ValueError(f"{path.name} holds {len(fields)} field"
+                             f"{'' if len(fields) == 1 else 's'} on line {number} under a header "
+                             f"of {len(header)}")
+        rows.append(dict(zip(header, fields)))
+    return header, rows
+
+
+def _lines(path: Path):
+    """The lines of an artifact that hold anything, each with its line number in the file."""
+    try:
+        text = path.read_bytes().decode("utf-8")
+    except UnicodeDecodeError:
+        text = "\x00"
+    if "\x00" in text:
+        raise ValueError(f"{path.name} is not UTF-8 text, which is what the format is written in")
+    lines = text.removeprefix("\ufeff").split("\n")
+    return [(number, line.removesuffix("\r")) for number, line in enumerate(lines, start=1)
+            if line.removesuffix("\r")]
 
 
 def _int(value, file, column) -> int:

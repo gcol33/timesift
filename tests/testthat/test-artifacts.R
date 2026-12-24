@@ -103,6 +103,57 @@ test_that("a malformed artifact is refused rather than read as something else", 
   expect_error(read_folds(file.path(dir, "absent.csv")), "no file at")
 })
 
+test_that("a file is read as the format is written, with nothing interpreted beyond it", {
+  dir <- temp_dir()
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  path <- file.path(dir, "artifact.csv")
+  put <- function(text) {
+    con <- file(path, open = "wb")
+    on.exit(close(con), add = TRUE)
+    writeBin(if (is.raw(text)) text else charToRaw(text), con)
+  }
+
+  # A quoted field is another tool's writing: read under a quoting rule, `"a,7"` is one unit, and
+  # read without one it is two fields, so the file is refused by the line that holds the quote.
+  put("id,fold\n\"a,7\",1\nb,2\n")
+  expect_error(read_folds(path), "double quote on line 2")
+  put("\"id\",\"fold\"\n\"a\",1\n")
+  expect_error(read_folds(path), "double quote on line 1")
+  put("id,sp1\nu\"1,0\n")
+  expect_error(read_response(path), "no quoting")
+
+  # Every other character is the field's own.
+  put("id,fold\nit's,1\na#1,2\n a ,1\n")
+  expect_identical(names(read_folds(path)), c("it's", "a#1", " a "))
+
+  # A row is as wide as the header, and a column is named once.
+  put("id,fold\na,1,9\nb,2\n")
+  expect_error(read_folds(path), "3 fields on line 2 under a header of 2")
+  put("id,fold\na,1\n\nb\n")
+  expect_error(read_folds(path), "1 field on line 4 under a header of 2")
+  put("id,fold,fold\na,1,2\n")
+  expect_error(read_folds(path), "names the column fold more than once")
+  put("id,sp1,sp1\na,1,0\n")
+  expect_error(read_response(path), "names the column sp1 more than once")
+
+  # What a checkout or an editor adds around the content is dropped: CRLF line endings, a byte
+  # order mark, an empty line.
+  put(c(as.raw(c(0xEF, 0xBB, 0xBF)), charToRaw("id,fold\r\nb,2\r\n\r\na,1\r\n")))
+  expect_identical(unclass(read_folds(path))[c("b", "a")], c(b = 2L, a = 1L))
+  put("id,sp1,sp2\na,1,\n")
+  expect_error(read_response(path), "not a number")
+  put("id,sp1,sp2\n")
+  expect_identical(dim(read_response(path)), c(0L, 2L))
+
+  # The format is UTF-8, on every platform and in every locale.
+  put(c(charToRaw("id,sp1\n"), as.raw(c(0xC3, 0xA9, 0x74, 0xC3, 0xA9)), charToRaw(",1\n")))
+  expect_identical(rownames(read_response(path)), "\u00e9t\u00e9")
+  put(c(charToRaw("id,sp1\n"), as.raw(c(0xE9, 0x74, 0xE9)), charToRaw(",1\n")))
+  expect_error(read_response(path), "not UTF-8")
+  put(c(as.raw(c(0xFF, 0xFE)), as.raw(c(0x69, 0x00, 0x64, 0x00))))
+  expect_error(read_folds(path), "not UTF-8")
+})
+
 test_that("the scorable mask the fixtures pin is the mask this implementation builds", {
   dir <- fixture_dir()
   skip_if(is.null(dir), "fixtures are not in the built package")
