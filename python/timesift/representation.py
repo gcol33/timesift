@@ -727,10 +727,10 @@ def _check_partial(partial):
 
 
 def _parse_year_start(year_start: str):
-    parts = year_start.split("-")
-    if len(parts) != 2 or not all(len(p) == 2 and p.isdigit() for p in parts):
-        raise ValueError(f'`year_start` must look like "MM-DD", got "{year_start}"')
-    month, day = int(parts[0]), int(parts[1])
+    if not isinstance(year_start, str) or not re.fullmatch("[0-9]{2}-[0-9]{2}", year_start):
+        raise ValueError('`year_start` must be one boundary that looks like "MM-DD", got '
+                         f"{year_start!r}")
+    month, day = (int(part) for part in year_start.split("-"))
     if not (1 <= month <= 12 and 1 <= day <= 28):
         raise ValueError(f'`year_start` must be a month 01-12 and a day 01-28, got "{year_start}"')
     return month, day

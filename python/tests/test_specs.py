@@ -188,7 +188,7 @@ def test_a_representation_refuses_what_its_grain_cannot_carry_when_it_is_named()
         grains("week", stats="warmest")
     with pytest.raises(ValueError, match="month 01-12"):
         grains("week", year_start="13-01")
-    with pytest.raises(ValueError, match='must look like "MM-DD"'):
+    with pytest.raises(ValueError, match='looks like "MM-DD"'):
         multigrain(year_start="0101")
     with pytest.raises(ValueError, match="unknown statistic"):
         lookback("10 days", stats="warmest")

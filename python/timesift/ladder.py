@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -281,6 +282,42 @@ def _check_finite(unsettled, grain, learner) -> None:
                      "with no score in it.")
 
 
+def _align_predictions(p, y: Response) -> np.ndarray:
+    """Predictions in the rows and columns of the response they are scored against, joined by name
+    where they carry names and read by position where they do not."""
+    mapping = isinstance(p, Mapping)
+    columns = p.keys() if mapping else getattr(p, "columns", None)
+    named_rows = True
+    if mapping or (columns is not None and all(isinstance(c, str) for c in columns)):
+        named_rows = "id" in columns
+        p = as_response({c: p[c] for c in columns})
+    if not isinstance(p, Response):
+        p = np.asarray(p, dtype=np.float64)
+        if p.ndim == 1:
+            p = p.reshape(-1, 1)
+        if p.shape != y.values.shape:
+            raise ValueError(f"`p` has the shape {p.shape} and the response {y.values.shape}. "
+                             "Predictions without names are read in the order of the response, so "
+                             "the two have one shape.")
+        return p
+    if not named_rows:
+        if len(p.units) != len(y.units):
+            raise ValueError(f"`p` holds {len(p.units)} rows and no `id` column, for a response of "
+                             f"{len(y.units)} units.")
+        p = replace(p, units=y.units)
+    at = []
+    for have, want, what, side in ((p.units, y.units, "unit", "row"),
+                                   (p.variables, y.variables, "variable", "column")):
+        position = {name: i for i, name in enumerate(have)}
+        gone = [name for name in want if name not in position]
+        if gone:
+            raise ValueError(f"`p` holds no {side} for {len(gone)} {what}"
+                             f"{'s' if len(gone) > 1 else ''} of the response, first: {gone[0]}. "
+                             f"Predictions are matched to the response by {what} name.")
+        at.append([position[name] for name in want])
+    return p.values[np.ix_(*at)]
+
+
 def score_predictions(y, p, folds, cells=None, metric: str = "roc_auc") -> dict:
     """Score held-out predictions on the cells the mask allows.
 
@@ -289,12 +326,17 @@ def score_predictions(y, p, folds, cells=None, metric: str = "roc_auc") -> dict:
     fitted outside the package, predictions read back from a file. A cell is one response in one
     fold, and the mask is computed from the response and the fold map alone, never from a model,
     which is what keeps two arms comparable.
+
+    ``p`` is matched to the response by name where it carries names: a ``Response``, a mapping or a
+    data frame of one column per variable, whose ``id`` column, where it holds one, names the units.
+    An array is read in the order of the response and has its shape, and so are the rows of a
+    table without an ``id``.
     """
     y = as_response(y)
     f = align_folds(folds, y.units)
     if cells is None:
         cells = scorable_cells(y, f)
-    rows = score_arm(None, None, y, np.asarray(p), f, np.unique(f), cells,
+    rows = score_arm(None, None, y, _align_predictions(p, y), f, np.unique(f), cells,
                      resolve_metric(metric)[0])
     return {k: v for k, v in rows.items() if k not in ("grain", "learner")}
 

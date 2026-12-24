@@ -31,9 +31,11 @@
 * `score_predictions()` names the unit or the variable the predictions lack, and names
   predictions without names by the rule a response without names is named by. Two bare matrices
   stopped with "no 'dimnames' attribute for array" and a missing unit with "subscript out of
-  bounds".
+  bounds". In Python predictions given as a `Response`, a mapping or a data frame are matched by
+  name, where a data frame with its columns in another order was scored against the wrong
+  variables, and an array of another shape than the response is refused.
 * `grain_matrix()` says what `year_start` has to be when it is not one string, where two
-  boundaries stopped with "the condition has length > 1".
+  boundaries stopped with "the condition has length > 1" in R and an `AttributeError` in Python.
 * `tss_inflation()` and `implied_skill()` refuse a skill outside 0 to 1, with 1 itself outside, and
   `simulate_records()` a setting that is not one number in its range. `tss_inflation(skill = 1)`
   stopped with "missing values and NaN's not allowed if 'na.rm' is FALSE", two prevalences with

@@ -397,3 +397,38 @@ def test_a_skill_no_separation_plants_is_refused_as_is_a_grid_with_nothing_to_in
     with pytest.raises(ValueError, match="at least two skills"):
         implied_skill(y, f, observed=0.7, grid=0.5, replicates=5)
     assert [r["skill"] for r in tss_inflation(y, f, skill=0.6, replicates=5)] == [0.6]
+
+
+def test_score_predictions_matches_predictions_that_carry_names_by_name():
+    pd = pytest.importorskip("pandas")
+    rng = np.random.default_rng(3)
+    y = Response(values=rng.binomial(1, 0.4, (30, 4)).astype(float),
+                 units=tuple(f"p{i:02d}" for i in range(1, 31)),
+                 variables=("sp1", "sp2", "sp3", "sp4"))
+    folds = fold_map(y, v=3, seed=2)
+    p = rng.random((30, 4))
+    want = score_predictions(y, p, folds)["score"]
+    turned = Response(values=p[::-1, ::-1], units=y.units[::-1], variables=y.variables[::-1])
+    table = {"id": list(turned.units),
+             **{v: turned.values[:, j] for j, v in enumerate(turned.variables)}}
+    by_column = pd.DataFrame(p[:, ::-1], columns=list(y.variables[::-1]))
+    for given in (turned, table, pd.DataFrame(table), by_column, pd.DataFrame(p)):
+        np.testing.assert_array_equal(score_predictions(y, given, folds)["score"], want)
+    with pytest.raises(ValueError, match="no row for 1 unit of the response, first: p07"):
+        score_predictions(y, turned.take_units([i for i in range(30) if i != 23]), folds)
+    with pytest.raises(ValueError, match="no column for 1 variable of the response, first: sp2"):
+        score_predictions(y, by_column.drop(columns="sp2"), folds)
+    with pytest.raises(ValueError, match="holds 29 rows and no `id` column"):
+        score_predictions(y, by_column.iloc[1:], folds)
+    for wrong in (p[1:], p[:, 1:], p[:, 0]):
+        with pytest.raises(ValueError, match="Predictions without names are read in the order"):
+            score_predictions(y, wrong, folds)
+
+
+def test_score_predictions_takes_one_vector_for_one_variable():
+    y = Response(values=np.tile([[0.0], [1.0]], (10, 1)),
+                 units=tuple(f"p{i:02d}" for i in range(20)), variables=("sp1",))
+    folds = fold_map(y, v=2)
+    p = np.random.default_rng(1).random(20)
+    assert score_predictions(y, p, folds)["score"] == \
+        score_predictions(y, p.reshape(-1, 1), folds)["score"]

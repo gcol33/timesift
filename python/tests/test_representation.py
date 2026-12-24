@@ -324,3 +324,11 @@ def test_the_value_column_is_named_before_any_reading_is_read():
     data = {"id": ["p1"] * len(t), "t": t, "v": np.zeros(len(t))}
     with pytest.raises(ValueError, match="`value` names the column of readings"):
         grain_matrix(data, "id", "t", grain="day")
+
+
+@pytest.mark.parametrize("year_start", [("01-01", "09-01"), 901, None, "9-1", "\u0660\u0661-01"])
+def test_a_year_start_that_is_not_one_boundary_is_refused(year_start):
+    t = np.arange("2020-01-01", "2020-03-01", dtype="datetime64[D]")
+    data = {"id": ["a"] * len(t), "time": t, "value": np.ones(len(t))}
+    with pytest.raises(ValueError, match='must be one boundary that looks like "MM-DD", got'):
+        grain_matrix(data, "id", "time", "value", grain="year", year_start=year_start)
