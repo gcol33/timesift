@@ -39,6 +39,9 @@
   stopped with "missing values and NaN's not allowed if 'na.rm' is FALSE", two prevalences with
   "'length = 2' in coercion to 'logical(1)'", and a negative standard deviation gave a response of
   missing values in R and was read as zero or by its size in Python.
+* `regression_metric(metric = "poisson_deviance")` is `NA` where an observed value is negative, which
+  has no Poisson deviance. It returned a number that took the logarithm as zero there, in R with the
+  warning "NaNs produced".
 
 # timesift 0.6.2
 

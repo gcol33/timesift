@@ -12,7 +12,7 @@
   mae = function(y, p) mean(abs(y - p)),
   max_error = function(y, p) max(abs(y - p)),
   poisson_deviance = function(y, p) {
-    if (any(p < 0) || any(p == 0 & y > 0)) {
+    if (any(y < 0) || any(p < 0) || any(p == 0 & y > 0)) {
       return(NA_real_)
     }
     mean(2 * (ifelse(y > 0, y * log(y / p), 0) - (y - p)))
@@ -31,7 +31,7 @@
 #' | `"mse"` | `mean(e^2)` |
 #' | `"mae"` | `mean(abs(e))` |
 #' | `"max_error"` | `max(abs(e))` |
-#' | `"poisson_deviance"` | `mean(2 (y log(y / p) - (y - p)))`, the logarithm taken as zero at `y = 0`; `NA` where a prediction is negative or is zero beside a count above zero |
+#' | `"poisson_deviance"` | `mean(2 (y log(y / p) - (y - p)))`, the logarithm taken as zero at `y = 0`; `NA` where an observed value or a prediction is negative, or a prediction is zero beside a count above zero |
 #'
 #' A comparison across candidates reads the highest score as the best, so the five errors are
 #' registered under the names `neg_rmse`, `neg_mse`, `neg_mae`, `neg_max_error` and

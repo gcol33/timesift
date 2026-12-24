@@ -164,6 +164,7 @@ def test_the_poisson_deviance_reads_counts_and_refuses_a_mean_outside_its_suppor
     assert np.isfinite(regression_metric([0, 0, 2, 1], [0, 0.4, 1.5, 1.5], "poisson_deviance"))
     assert np.isnan(regression_metric([0, 0, 2, 1], [0, 0.4, 0, 1.5], "poisson_deviance"))
     assert np.isnan(regression_metric([1, 2], [1, -1], "poisson_deviance"))
+    assert np.isnan(regression_metric([-1, 2], [1, 2], "poisson_deviance"))
     assert (ts.resolve_metric("neg_poisson_deviance")[0](y, p)
             == pytest.approx(-poisson_deviance_of(y, p)))
 

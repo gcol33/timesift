@@ -28,7 +28,7 @@ The statistics biomod2 reads an abundance model by. With \code{e = y - p}:
    \code{"mse"} \tab \code{mean(e^2)} \cr
    \code{"mae"} \tab \code{mean(abs(e))} \cr
    \code{"max_error"} \tab \code{max(abs(e))} \cr
-   \code{"poisson_deviance"} \tab \verb{mean(2 (y log(y / p) - (y - p)))}, the logarithm taken as zero at \code{y = 0}; \code{NA} where a prediction is negative or is zero beside a count above zero \cr
+   \code{"poisson_deviance"} \tab \verb{mean(2 (y log(y / p) - (y - p)))}, the logarithm taken as zero at \code{y = 0}; \code{NA} where an observed value or a prediction is negative, or a prediction is zero beside a count above zero \cr
 }
 
 

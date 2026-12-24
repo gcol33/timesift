@@ -197,7 +197,7 @@ def _pearson(y, p):
 
 
 def _poisson_deviance(y, p):
-    if (p < 0).any() or ((p == 0) & (y > 0)).any():
+    if (y < 0).any() or (p < 0).any() or ((p == 0) & (y > 0)).any():
         return float("nan")
     with np.errstate(divide="ignore", invalid="ignore"):
         saturated = np.where(y > 0, y * np.log(y / p), 0.0)
@@ -220,8 +220,8 @@ def regression_metric(y, p, metric: str) -> float:
 
     ``metric`` is ``r_squared`` (``1 - sum(e**2) / sum((y - mean(y))**2)``, NaN where ``y`` is
     constant), ``pearson``, ``rmse``, ``mse``, ``mae``, ``max_error`` or ``poisson_deviance``
-    (``mean(2 (y log(y / p) - (y - p)))``, the logarithm taken as zero at ``y = 0``, NaN where a
-    prediction is negative or is zero beside a count above zero). A comparison reads the highest
+    (``mean(2 (y log(y / p) - (y - p)))``, the logarithm taken as zero at ``y = 0``, NaN where an
+    observed value or a prediction is negative, or a prediction is zero beside a count above zero). A comparison reads the highest
     score as the best, so the five errors are registered as ``neg_rmse``, ``neg_mse``,
     ``neg_mae``, ``neg_max_error`` and ``neg_poisson_deviance`` with their sign reversed.
     """

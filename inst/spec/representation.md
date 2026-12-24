@@ -727,8 +727,8 @@ every metric of a numeric response and of ordinal classes on each. With `e = y -
 `max_error` the root mean, the mean, the mean absolute and the greatest absolute of `e`, and
 `poisson_deviance` the mean of `2 (y log(y / p) - (y - p))`, the logarithm taken as zero at
 `y = 0`; where `y` or `p` is constant the first two are `NA`, as is any metric where `p` holds a
-value that is not a number, and the Poisson deviance where `p` is negative or is zero beside a
-count above zero. For the ordinal metrics each prediction is read as the observed class nearest to it, the
+value that is not a number, and the Poisson deviance where `y` or `p` is negative or
+`p` is zero beside a count above zero. For the ordinal metrics each prediction is read as the observed class nearest to it, the
 lower class on a tie, `m[i, j]` counts the units of observed class `j` read as class `i`, and with
 `k` the classes observed `accuracy` is `trace(m) / sum(m)`, `recall` is the sum of `m[j, j]` over
 the column sums, `precision` the sum of `m[i, i]` over the row sums, each over classes with a

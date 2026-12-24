@@ -41,6 +41,8 @@ test_that("the Poisson deviance reads counts and refuses a mean outside its supp
                poisson_deviance_of(c(0, 0, 2, 1), c(1e-300, 0.4, 1.5, 1.5)), tolerance = 1e-6)
   expect_true(is.na(regression_metric(c(0, 0, 2, 1), c(0, 0.4, 0, 1.5), "poisson_deviance")))
   expect_true(is.na(regression_metric(c(1, 2), c(1, -1), "poisson_deviance")))
+  expect_silent(below <- regression_metric(c(-1, 2), c(1, 2), "poisson_deviance"))
+  expect_identical(below, NA_real_)
   expect_equal(timesift:::.as_metric("neg_poisson_deviance")$fn(y, p), -poisson_deviance_of(y, p))
 })
 
