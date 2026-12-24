@@ -39,7 +39,13 @@ test_that("a specification says what it is and refuses what it is not", {
   expect_error(ensemble("vote"), "should be one of")
   expect_error(ensemble(metric = "nope"), "unknown metric")
   expect_error(ensemble(response = "nope"), "unknown response")
-  expect_output(print(ensemble("weighted", scope = "learners")), "weighted")
+  expect_output(print(ensemble()), "stack over all candidates\nresponse: the run's own; metric",
+                fixed = TRUE)
+  expect_output(print(ensemble("weighted", scope = "learners", min_score = 0.4)),
+                paste("weighted (proportional) over the learners sharing the best candidate's",
+                      "representation, minimum score 0.4\n"), fixed = TRUE)
+  expect_output(print(ensemble("mean", scope = "representations")),
+                "mean over the representations of the best candidate's learner", fixed = TRUE)
 })
 
 test_that("the fitted weights are non-negative, sum to one and favour the useful member", {

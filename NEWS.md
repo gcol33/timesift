@@ -47,6 +47,8 @@
   rows of the same array were named `100000`, so a model fitted on numeric identifiers predicted
   the same units given as text at the population level. A fold table in R, and in Python a fold
   mapping and the `id` of a response, name a numeric unit by its digits too.
+* Printing an `ensemble()` names the candidates its scope reads, "over all candidates" where it read
+  "over the all candidates".
 
 # timesift 0.6.2
 

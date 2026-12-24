@@ -562,7 +562,7 @@ def test_a_minimum_score_is_applied_before_the_scope_picks_and_refuses_to_leave_
     with pytest.raises(ValueError, match="leaves 0 candidates"):
         ensemble_fit(oof, y, cells, folds,
                      ensemble(method="mean", min_score=max(level.values()) + 0.01), scores)
-    with pytest.raises(ValueError, match="Neither was given"):
+    with pytest.raises(ValueError, match="over all candidates reads.*Neither was given"):
         ensemble_fit(oof, y, cells, folds, ensemble(method="mean", min_score=0.0))
 
 

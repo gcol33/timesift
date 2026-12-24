@@ -24,6 +24,10 @@ __all__ = ["CLAMP", "EnsembleSpec", "METHODS", "SCOPES", "SPREAD_STATISTICS", "S
 
 METHODS = ("stack", "mean", "median", "weighted", "committee")
 SCOPES = ("all", "learners", "representations")
+# The candidates each scope reads, as a sentence names them.
+_SCOPE_PHRASE = {"all": "all candidates",
+                 "learners": "the learners sharing the best candidate's representation",
+                 "representations": "the representations of the best candidate's learner"}
 RULES = THRESHOLD_RULES
 SPREAD_STATISTICS = ("mean", "sd", "cv", "lower", "upper")
 
@@ -234,8 +238,8 @@ def ensemble_fit(oof: dict, y, cells, folds, spec=None, scores=None) -> Stack:
     level = _member_levels(oof, y, cells, folds, spec, scores)
     members = in_scope(_passing(tuple(oof), level, spec.min_score), spec.scope, level)
     if len(members) < 2:
-        raise ValueError(f"an ensemble needs at least two candidates, and the {spec.scope} scope "
-                         f"leaves {len(members)}")
+        raise ValueError(f"an ensemble needs at least two candidates, and scope "
+                         f'"{spec.scope}" leaves {len(members)}')
     p, observed = _stacking_block({name: oof[name] for name in members}, y, cells, folds)
     loss_name = RESPONSES.get(spec.response)["loss"]
     thresholds = None
@@ -500,8 +504,8 @@ def _member_levels(oof: dict, y, cells, folds, spec: EnsembleSpec, scores) -> di
     elif scores is not None:
         level = candidate_means(scores)
     elif spec.scope != "all" or spec.method == "weighted" or spec.min_score is not None:
-        raise ValueError(f"a {spec.method} combination over the {spec.scope} candidates weighs "
-                         f"them by their score, which is read off `scores` or recomputed from a "
+        raise ValueError(f"a {spec.method} combination over {_SCOPE_PHRASE[spec.scope]} "
+                         f"reads each candidate's score, which is read off `scores` or recomputed from a "
                          f"metric named in ensemble(metric=). Neither was given.")
     else:
         level = {}

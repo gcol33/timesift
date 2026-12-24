@@ -97,16 +97,23 @@ ensemble <- function(method = c("stack", "mean", "median", "weighted", "committe
             class = "timesift_ensemble")
 }
 
+# The candidates a scope reads, as a sentence names them.
+.scope_phrase <- function(scope) {
+  c(all = "all candidates",
+    learners = "the learners sharing the best candidate's representation",
+    representations = "the representations of the best candidate's learner")[[scope]]
+}
+
 #' @export
 print.timesift_ensemble <- function(x, ...) {
   how <- switch(x$method,
     weighted = paste0(" (", if (is.numeric(x$decay)) paste("decay", x$decay) else x$decay, ")"),
     committee = paste0(" (cut by ", x$rule, ")"),
     "")
-  cat("<timesift ensemble> ", x$method, how, " over the ", x$scope, " candidates",
-      if (!is.null(x$min_score)) paste(" scoring at least", x$min_score), "\n", sep = "")
-  cat("response:", x$response %||% "the run's own", "; metric:", x$metric %||% "the run's own",
-      "\n")
+  cat("<timesift ensemble> ", x$method, how, " over ", .scope_phrase(x$scope),
+      if (!is.null(x$min_score)) paste(", minimum score", x$min_score), "\n", sep = "")
+  cat("response: ", x$response %||% "the run's own", "; metric: ", x$metric %||% "the run's own",
+      "\n", sep = "")
   invisible(x)
 }
 
@@ -627,8 +634,8 @@ ensemble_weights <- function(fit) {
     return(stats::setNames(level$score[match(names(oof), level$candidate)], names(oof)))
   }
   if (required) {
-    stop("a ", spec$method, " combination over the ", spec$scope,
-         " candidates weighs them by their score, which is read off `scores` or recomputed from ",
+    stop("a ", spec$method, " combination over ", .scope_phrase(spec$scope),
+         " reads each candidate's score, which is read off `scores` or recomputed from ",
          "a metric named in ensemble(metric = ). Neither was given.", call. = FALSE)
   }
   stats::setNames(rep(NA_real_, length(oof)), names(oof))
