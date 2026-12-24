@@ -161,3 +161,21 @@ test_that("the design is the one the contract pins", {
     expect_equal(d$link$b1, rows$b1[1L], tolerance = 1e-10)
   }
 })
+
+test_that("a setting that is not one number in its range is named with the range it has", {
+  expect_error(simulate_records(n = 10L, prevalence = c(0.1, 0.5)),
+               "`prevalence` must be one finite number strictly between 0 and 1, got 0.1/0.5",
+               fixed = TRUE)
+  expect_error(simulate_records(n = 10L, prevalence = NA), "`prevalence` must be one finite number")
+  expect_error(simulate_records(n = 10L, auc = c(0.6, 0.7)), "`auc` must be one finite number")
+  expect_error(simulate_records(n = 10L, step_hours = c(3, 4)), "`step_hours` must be one finite")
+  expect_error(simulate_records(n = 10L, step_hours = 0), "one finite number above 0, got 0")
+  for (arg in c("offset_sd", "anomaly_sd", "sensor_sd")) {
+    expect_error(do.call(simulate_records, stats::setNames(list(10L, -1), c("n", arg))),
+                 paste0("`", arg, "` must be one finite number of 0 or more, got -1"), fixed = TRUE)
+  }
+  expect_error(simulate_records(n = 10L, anomaly_days = 0), "`anomaly_days` must be one finite")
+  expect_error(simulate_records(n = 10L, seasonal = NA_real_), "`seasonal` must be one finite")
+  still <- simulate_records(n = 4L, days = 10L, anomaly_days = Inf, seasonal = 0, sensor_sd = 0)
+  expect_equal(range(tapply(still$readings$reading, still$readings$unit, stats::sd)), c(0, 0))
+})

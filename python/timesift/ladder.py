@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from . import interval as ncv_module
+from ._checks import real, whole_number
 from ._stats import norm_ppf, t_ppf, wilcoxon_p
 from .interval import check_interval
 from .learners import fit_learner
@@ -461,7 +462,12 @@ def tss_inflation(y: Response, folds, skill=(0.6, 0.7, 0.9), replicates: int = 2
     level is optimistic on average, not a bound every reading sits above. Predictions distributed
     otherwise inflate by a different amount at the same skill, which is also why a paired difference
     is not free of it.
+
+    Each ``skill`` is 0 or more and below 1. A skill of 1 is two classes that never overlap, which
+    no finite separation of normal scores plants.
     """
+    skill = real(skill, "skill", least=0, below=1, several=True).tolist()
+    replicates = whole_number(replicates, "replicates", 1)
     cells = scorable_cells(y, folds)
     keep = cells.scorable
     if not keep.any():
@@ -496,9 +502,13 @@ def implied_skill(y: Response, folds, observed, grid=None, replicates: int = 200
     ``tss_inflation`` maps a population skill to the level a design reports for it; this inverts
     that map, under the distribution of predictions ``tss_inflation`` plants; a model whose
     predictions are distributed otherwise is inflated by a different amount. It does not correct a
-    difference between two arms, whose inflations need not be equal.
+    difference between two arms, whose inflations need not be equal. ``grid`` is the skills the map
+    is measured on before interpolating between them, at least two, each 0 or more and below 1.
     """
-    grid = np.arange(0, 0.96, 0.05) if grid is None else np.asarray(grid, dtype=float)
+    grid = np.arange(0, 0.96, 0.05) if grid is None else \
+        real(grid, "grid", least=0, below=1, several=True)
+    if len(np.unique(grid)) < 2:
+        raise ValueError("`grid` must hold at least two skills to interpolate between")
     forward = tss_inflation(y, folds, skill=grid, replicates=replicates, seed=seed)
     reported = np.asarray([r["reported"] for r in forward])
     skill = np.asarray([r["skill"] for r in forward])

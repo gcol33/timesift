@@ -130,6 +130,24 @@ print.timesift_learner_ref <- function(x, ...) {
   }
 }
 
+# A number an argument takes: finite and inside the bounds given, `least` belonging to the range and
+# `above` and `below` lying outside it. `several` lets the argument hold more than one.
+.check_range <- function(v, name, least = -Inf, above = -Inf, below = Inf, several = FALSE) {
+  sized <- if (several) length(v) > 0L else length(v) == 1L
+  if (is.numeric(v) && sized && all(is.finite(v)) && all(v >= least & v > above & v < below)) {
+    return(invisible())
+  }
+  bounds <- if (is.finite(above) && is.finite(below)) {
+    paste(" strictly between", above, "and", below)
+  } else {
+    paste(c(if (is.finite(least)) paste0(" of ", least, " or more"),
+            if (is.finite(above)) paste0(" above ", above),
+            if (is.finite(below)) paste0(" below ", below)), collapse = " and")
+  }
+  stop("`", name, "` must be ", if (several) "finite numbers" else "one finite number", bounds,
+       ", got ", .describe(v), ".", call. = FALSE)
+}
+
 #' Register a learner
 #'
 #' Makes a learner available by name to [grain_ladder()] and to [learners()]. The learners that

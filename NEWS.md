@@ -34,6 +34,11 @@
   bounds".
 * `grain_matrix()` says what `year_start` has to be when it is not one string, where two
   boundaries stopped with "the condition has length > 1".
+* `tss_inflation()` and `implied_skill()` refuse a skill outside 0 to 1, with 1 itself outside, and
+  `simulate_records()` a setting that is not one number in its range. `tss_inflation(skill = 1)`
+  stopped with "missing values and NaN's not allowed if 'na.rm' is FALSE", two prevalences with
+  "'length = 2' in coercion to 'logical(1)'", and a negative standard deviation gave a response of
+  missing values in R and was read as zero or by its size in Python.
 
 # timesift 0.6.2
 

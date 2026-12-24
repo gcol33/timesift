@@ -12,7 +12,8 @@ the row names or in a leading character or factor column.}
 
 \item{folds}{A fold map from \code{\link[=fold_map]{fold_map()}}, or any named integer vector of the same shape.}
 
-\item{skill}{Population skill values to simulate.}
+\item{skill}{Population skill values to simulate, each 0 or more and below 1. A skill of 1 is
+two classes that never overlap, which no finite separation of normal scores plants.}
 
 \item{replicates}{Replicates per value.}
 

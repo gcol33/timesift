@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from ._checks import real
 from .representation import grain_matrix
 from .response import Response
 
@@ -88,12 +89,19 @@ def simulate_records(n: int = 300, mechanism: str = "none", variables: int = 10,
     variables = _whole(variables, "variables", 1)
     days = _whole(days, "days", 1)
     draw = _whole(draw, "draw", 1)
+    real(step_hours, "step_hours", above=0)
     if 24 % step_hours != 0:
         raise ValueError(f"`step_hours` must divide 24, got {_num(step_hours)}")
-    if not 0 < prevalence < 1:
-        raise ValueError(f"`prevalence` must lie strictly between 0 and 1, got {_num(prevalence)}")
-    if not 0.5 < auc < 1:
-        raise ValueError(f"`auc` must lie strictly between 0.5 and 1, got {_num(auc)}")
+    real(prevalence, "prevalence", above=0, below=1)
+    real(auc, "auc", above=0.5, below=1)
+    real(seasonal, "seasonal")
+    real(offset_sd, "offset_sd", least=0)
+    real(anomaly_sd, "anomaly_sd", least=0)
+    # An infinite correlation time is an anomaly that stays constant over the record.
+    if not (np.isscalar(anomaly_days) and anomaly_days == np.inf):
+        real(anomaly_days, "anomaly_days", above=0)
+    real(offset_effect, "offset_effect")
+    real(sensor_sd, "sensor_sd", least=0)
 
     per_day = int(24 // step_hours)
     step = int(round(step_hours * 3600))

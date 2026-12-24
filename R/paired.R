@@ -177,7 +177,8 @@ paired_contrast <- function(ladder, a, b, interval = c("variables", "nested_cv")
 #' difference [paired_contrast()] takes is not free of it.
 #'
 #' @inheritParams scorable_cells
-#' @param skill Population skill values to simulate.
+#' @param skill Population skill values to simulate, each 0 or more and below 1. A skill of 1 is
+#'   two classes that never overlap, which no finite separation of normal scores plants.
 #' @param replicates Replicates per value.
 #' @param seed Random seed.
 #'
@@ -192,6 +193,8 @@ paired_contrast <- function(ladder, a, b, interval = c("variables", "nested_cv")
 #'
 #' @export
 tss_inflation <- function(y, folds, skill = c(0.6, 0.7, 0.9), replicates = 200L, seed = 1L) {
+  .check_range(skill, "skill", least = 0, below = 1, several = TRUE)
+  .check_count(replicates, "replicates", 1L)
   y <- .as_response(y)
   f <- .as_folds(folds, rownames(y))
   cells <- scorable_cells(y, stats::setNames(f, rownames(y)))
@@ -246,7 +249,8 @@ tss_inflation <- function(y, folds, skill = c(0.6, 0.7, 0.9), replicates = 200L,
 #'
 #' @inheritParams tss_inflation
 #' @param observed Reported levels to invert.
-#' @param grid Population skills the forward map is measured on before interpolating between them.
+#' @param grid Population skills the forward map is measured on before interpolating between them, at
+#'   least two, each 0 or more and below 1.
 #'
 #' @return A data frame of one row per observed level: the level, the population skill it is
 #'   consistent with, and whether that sits inside the grid the map was measured on.
@@ -260,6 +264,10 @@ tss_inflation <- function(y, folds, skill = c(0.6, 0.7, 0.9), replicates = 200L,
 #' @export
 implied_skill <- function(y, folds, observed, grid = seq(0, 0.95, by = 0.05),
                           replicates = 200L, seed = 1L) {
+  .check_range(grid, "grid", least = 0, below = 1, several = TRUE)
+  if (length(unique(grid)) < 2L) {
+    stop("`grid` must hold at least two skills to interpolate between.", call. = FALSE)
+  }
   map <- tss_inflation(y, folds, skill = grid, replicates = replicates, seed = seed)
   map <- map[order(map$reported), , drop = FALSE]
   inside <- observed >= min(map$reported) & observed <= max(map$reported)

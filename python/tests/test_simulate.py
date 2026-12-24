@@ -95,11 +95,27 @@ def test_what_it_refuses_it_names():
         simulate_records(mechanism="storm")
     with pytest.raises(ValueError, match="`step_hours` must divide 24, got 5"):
         simulate_records(step_hours=5)
-    with pytest.raises(ValueError, match="`prevalence` must lie strictly between 0 and 1"):
+    with pytest.raises(ValueError, match="`prevalence` must be one finite number strictly between 0 and 1"):
         simulate_records(prevalence=1)
-    with pytest.raises(ValueError, match="`auc` must lie strictly between 0.5 and 1"):
+    with pytest.raises(ValueError, match="`auc` must be one finite number strictly between 0.5 and 1"):
         simulate_records(auc=0.5)
     with pytest.raises(ValueError, match="`n` must be a single whole number of at least 2"):
         simulate_records(n=1)
     with pytest.raises(ValueError, match="no run of 4 whole week bins"):
         simulate_records(mechanism="lag", days=10)
+
+
+@pytest.mark.parametrize("setting, value, says", [
+    ("prevalence", (0.1, 0.5), "one finite number strictly between 0 and 1"),
+    ("prevalence", None, "one finite number strictly between 0 and 1"),
+    ("auc", float("nan"), "one finite number strictly between 0.5 and 1"),
+    ("step_hours", 0, "one finite number above 0"),
+    ("offset_sd", -1, "one finite number of 0 or more"),
+    ("anomaly_sd", -1, "one finite number of 0 or more"),
+    ("sensor_sd", -1, "one finite number of 0 or more"),
+    ("anomaly_days", 0, "one finite number above 0"),
+    ("seasonal", float("nan"), "one finite number, got"),
+])
+def test_a_setting_that_is_not_one_number_in_its_range_is_named(setting, value, says):
+    with pytest.raises(ValueError, match=f"`{setting}` must be {says}"):
+        simulate_records(n=10, **{setting: value})

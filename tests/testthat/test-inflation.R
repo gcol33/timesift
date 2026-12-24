@@ -70,3 +70,17 @@ test_that("a level below anything the design can report is flagged rather than e
   expect_false(any(out$within_grid))
   expect_true(all(is.finite(out$skill)))
 })
+
+test_that("a skill no separation plants is refused, as is a grid with nothing to interpolate", {
+  y <- matrix(rep(0:1, 20L), ncol = 1L, dimnames = list(sprintf("p%02d", 1:40), "sp1"))
+  f <- fold_map(y, v = 2L)
+  expect_error(tss_inflation(y, f, skill = c(0.6, 1), replicates = 5L),
+               "`skill` must be finite numbers of 0 or more and below 1, got 0.6/1.0", fixed = TRUE)
+  expect_error(tss_inflation(y, f, skill = -0.2, replicates = 5L), "`skill` must be finite")
+  expect_error(tss_inflation(y, f, skill = NA_real_, replicates = 5L), "`skill` must be finite")
+  expect_error(tss_inflation(y, f, replicates = 0L), "`replicates` is one whole number of 1")
+  expect_error(implied_skill(y, f, observed = 0.7, grid = c(0.5, 1), replicates = 5L),
+               "`grid` must be finite numbers of 0 or more and below 1")
+  expect_error(implied_skill(y, f, observed = 0.7, grid = 0.5, replicates = 5L),
+               "at least two skills")
+})

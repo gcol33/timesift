@@ -21,7 +21,8 @@ the row names or in a leading character or factor column.}
 
 \item{observed}{Reported levels to invert.}
 
-\item{grid}{Population skills the forward map is measured on before interpolating between them.}
+\item{grid}{Population skills the forward map is measured on before interpolating between them, at
+least two, each 0 or more and below 1.}
 
 \item{replicates}{Replicates per value.}
 

@@ -7,8 +7,8 @@ import pytest
 
 from timesift._stats import norm_ppf, t_ppf, wilcoxon_p
 from timesift.control import CONTROL_SETTINGS, as_control, train_control
-from timesift.ladder import (grain_ladder, paired_contrast, per_variable,
-                             score_predictions, tss_inflation, variable_means)
+from timesift.ladder import (grain_ladder, implied_skill, paired_contrast,
+                             per_variable, score_predictions, tss_inflation, variable_means)
 from timesift.learners import Learner, fit_learner
 from timesift.metrics import (cohen_kappa, decision_threshold, kappa_score,
                               model_agreement, roc_auc, tss)
@@ -381,3 +381,19 @@ def test_cohen_kappa_is_the_agreement_kappa_score_reads_against_the_response():
     p = rng.random(40)
     thr = decision_threshold(y, p, "prevalence")
     assert kappa_score(y, p, "prevalence") == pytest.approx(cohen_kappa(y, (p >= thr).astype(int)))
+
+
+def test_a_skill_no_separation_plants_is_refused_as_is_a_grid_with_nothing_to_interpolate():
+    y = Response(values=np.tile([[0.0], [1.0]], (20, 1)),
+                 units=tuple(f"p{i:02d}" for i in range(40)), variables=("sp1",))
+    f = fold_map(y, v=2)
+    for bad in ((0.6, 1), -0.2, float("nan"), ()):
+        with pytest.raises(ValueError, match="`skill` must be finite numbers of 0 or more and below 1"):
+            tss_inflation(y, f, skill=bad, replicates=5)
+    with pytest.raises(ValueError, match="`replicates` is one whole number of 1 or more"):
+        tss_inflation(y, f, replicates=0)
+    with pytest.raises(ValueError, match="`grid` must be finite numbers"):
+        implied_skill(y, f, observed=0.7, grid=(0.5, 1), replicates=5)
+    with pytest.raises(ValueError, match="at least two skills"):
+        implied_skill(y, f, observed=0.7, grid=0.5, replicates=5)
+    assert [r["skill"] for r in tss_inflation(y, f, skill=0.6, replicates=5)] == [0.6]

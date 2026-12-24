@@ -109,15 +109,21 @@ simulate_records <- function(n = 300L,
   variables <- .whole(variables, "variables", 1L)
   days <- .whole(days, "days", 1L)
   draw <- .whole(draw, "draw", 1L)
+  .check_range(step_hours, "step_hours", above = 0)
   if (24 %% step_hours != 0) {
     stop("`step_hours` must divide 24, got ", step_hours, ".", call. = FALSE)
   }
-  if (prevalence <= 0 || prevalence >= 1) {
-    stop("`prevalence` must lie strictly between 0 and 1, got ", prevalence, ".", call. = FALSE)
+  .check_range(prevalence, "prevalence", above = 0, below = 1)
+  .check_range(auc, "auc", above = 0.5, below = 1)
+  .check_range(seasonal, "seasonal")
+  .check_range(offset_sd, "offset_sd", least = 0)
+  .check_range(anomaly_sd, "anomaly_sd", least = 0)
+  # An infinite correlation time is an anomaly that stays constant over the record.
+  if (!identical(anomaly_days, Inf)) {
+    .check_range(anomaly_days, "anomaly_days", above = 0)
   }
-  if (auc <= 0.5 || auc >= 1) {
-    stop("`auc` must lie strictly between 0.5 and 1, got ", auc, ".", call. = FALSE)
-  }
+  .check_range(offset_effect, "offset_effect")
+  .check_range(sensor_sd, "sensor_sd", least = 0)
 
   per_day <- as.integer(24 / step_hours)
   when <- seq(as.POSIXct(from, tz = "UTC"), by = paste(step_hours, "hours"),
