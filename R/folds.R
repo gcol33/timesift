@@ -152,7 +152,7 @@ grouped_cv <- function(group, v = 10L, seed = 1L, repeats = 1L) {
 .resampling <- function(method, v, seed, strata, group, by = NULL, scale = FALSE,
                         repeats = 1L) {
   .check_count(repeats, "repeats", 1L)
-  if (!is.numeric(v) || length(v) != 1L || is.na(v) || v != round(v) || v < 2L) {
+  if (!is.numeric(v) || length(v) != 1L || !is.finite(v) || v != round(v) || v < 2L) {
     stop("`v` must be a whole fold count of 2 or more, got ", .describe(v), ".", call. = FALSE)
   }
   structure(list(method = method, v = as.integer(v), seed = seed, strata = as.integer(strata),
