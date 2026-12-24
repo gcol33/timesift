@@ -69,7 +69,29 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.6.2" id="timesift-062">timesift 0.6.2<a class="anchor" aria-label="anchor" href="#timesift-062"></a></h2>
+<h2 class="pkg-version" data-toc-text="development version" id="timesift-development-version">timesift (development version)<a class="anchor" aria-label="anchor" href="#timesift-development-version"></a></h2>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/artifacts.html">read_folds()</a></code>, <code><a href="../reference/artifacts.html">read_response()</a></code> and <code><a href="../reference/artifacts.html">read_cells()</a></code> read a file as the format defines it, with no quoting, in both languages. A file with quoted fields, as <code><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv()</a></code> writes by default, is refused with the line that holds the quote; it was read under R’s quoting rule on one side and Python’s on the other, which differ on a quote inside a field. A row with more or fewer fields than the header and a column named twice are refused, where R took a row one field too long as carrying row names and Python dropped the extra field and kept the last of two columns. A byte order mark is dropped in Python as it was in R, a header without rows reads as an empty artifact in both, and the file is read as UTF-8 whatever the locale.</li>
+<li>
+<code><a href="../reference/artifacts.html">write_folds()</a></code>, <code><a href="../reference/artifacts.html">write_response()</a></code> and <code><a href="../reference/artifacts.html">write_cells()</a></code> refuse an identifier or a variable name holding a comma, a double quote or a line break. The format has no quoting, so a fold map of the units <code>a,7</code>, <code>b,8</code> and <code>c,9</code> was read back as the units <code>7</code>, <code>8</code> and <code>9</code> in R and as <code>a</code>, <code>b</code> and <code>c</code> in folds 7, 8 and 9 in Python.</li>
+<li>
+<code><a href="../reference/fold_map.html">fold_map()</a></code>, <code><a href="../reference/cv.html">cv()</a></code>, <code><a href="../reference/cv.html">grouped_cv()</a></code>, <code><a href="../reference/cv.html">block_cv()</a></code> and <code><a href="../reference/cv.html">env_cv()</a></code> refuse a fold count that is not one whole number. <code>fold_map(y, v = 2.5)</code> returned a map with missing folds, and the constructors truncated the count or, for <code>Inf</code>, carried a missing one. In Python a count written as a float, <code>v=4.0</code>, is the count as it is in R, where <code><a href="../reference/fold_map.html">fold_map()</a></code> stopped with an <code>AxisError</code> and <code><a href="../reference/cv.html">cv()</a></code> refused it.</li>
+<li>
+<code><a href="../reference/fold_map.html">fold_map()</a></code> and <code>cv(by = )</code> refuse a stratifying value that is missing or infinite and name the first unit holding one. R stopped with “missing values and NaN’s not allowed if ‘na.rm’ is FALSE” from <code><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">quantile()</a></code>, and Python returned a fold map cut on strata that were not defined.</li>
+<li>
+<code><a href="../reference/fold_map.html">fold_map()</a></code> and <code><a href="../reference/cv.html">cv()</a></code> refuse a <code>strata</code> that is not one whole number of 1 or more, where <code>strata = NA</code> stopped with “missing value where TRUE/FALSE needed” in R and a <code>TypeError</code> in Python.</li>
+<li>
+<code><a href="../reference/project.html">project()</a></code> leaves empty a chunk in which every cell loses its record after the first instant. Such a chunk stopped the projection with “<code>targets</code> holds no row” in R and “no readings to reduce” in Python, so whether a raster could be projected depended on <code>chunk</code>.</li>
+<li>
+<code><a href="../reference/score_predictions.html">score_predictions()</a></code> names the unit or the variable the predictions lack, and names predictions without names by the rule a response without names is named by. Two bare matrices stopped with “no ‘dimnames’ attribute for array” and a missing unit with “subscript out of bounds”.</li>
+<li>
+<code><a href="../reference/grain_matrix.html">grain_matrix()</a></code> says what <code>year_start</code> has to be when it is not one string, where two boundaries stopped with “the condition has length &gt; 1”.</li>
+</ul></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.2" id="timesift-062">timesift 0.6.2<a class="anchor" aria-label="anchor" href="#timesift-062"></a></h2><p class="text-muted">CRAN release: 2026-12-09</p>
 <div class="section level3">
 <h3 id="new-features-0-6-2">New features<a class="anchor" aria-label="anchor" href="#new-features-0-6-2"></a></h3>
 <ul><li>

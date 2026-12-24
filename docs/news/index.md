@@ -1,6 +1,74 @@
 # Changelog
 
+## timesift (development version)
+
+### Bug fixes
+
+- [`read_folds()`](https://gillescolling.com/timesift/reference/artifacts.md),
+  [`read_response()`](https://gillescolling.com/timesift/reference/artifacts.md)
+  and
+  [`read_cells()`](https://gillescolling.com/timesift/reference/artifacts.md)
+  read a file as the format defines it, with no quoting, in both
+  languages. A file with quoted fields, as
+  [`write.csv()`](https://rdrr.io/r/utils/write.table.html) writes by
+  default, is refused with the line that holds the quote; it was read
+  under R’s quoting rule on one side and Python’s on the other, which
+  differ on a quote inside a field. A row with more or fewer fields than
+  the header and a column named twice are refused, where R took a row
+  one field too long as carrying row names and Python dropped the extra
+  field and kept the last of two columns. A byte order mark is dropped
+  in Python as it was in R, a header without rows reads as an empty
+  artifact in both, and the file is read as UTF-8 whatever the locale.
+- [`write_folds()`](https://gillescolling.com/timesift/reference/artifacts.md),
+  [`write_response()`](https://gillescolling.com/timesift/reference/artifacts.md)
+  and
+  [`write_cells()`](https://gillescolling.com/timesift/reference/artifacts.md)
+  refuse an identifier or a variable name holding a comma, a double
+  quote or a line break. The format has no quoting, so a fold map of the
+  units `a,7`, `b,8` and `c,9` was read back as the units `7`, `8` and
+  `9` in R and as `a`, `b` and `c` in folds 7, 8 and 9 in Python.
+- [`fold_map()`](https://gillescolling.com/timesift/reference/fold_map.md),
+  [`cv()`](https://gillescolling.com/timesift/reference/cv.md),
+  [`grouped_cv()`](https://gillescolling.com/timesift/reference/cv.md),
+  [`block_cv()`](https://gillescolling.com/timesift/reference/cv.md) and
+  [`env_cv()`](https://gillescolling.com/timesift/reference/cv.md)
+  refuse a fold count that is not one whole number.
+  `fold_map(y, v = 2.5)` returned a map with missing folds, and the
+  constructors truncated the count or, for `Inf`, carried a missing one.
+  In Python a count written as a float, `v=4.0`, is the count as it is
+  in R, where
+  [`fold_map()`](https://gillescolling.com/timesift/reference/fold_map.md)
+  stopped with an `AxisError` and
+  [`cv()`](https://gillescolling.com/timesift/reference/cv.md) refused
+  it.
+- [`fold_map()`](https://gillescolling.com/timesift/reference/fold_map.md)
+  and `cv(by = )` refuse a stratifying value that is missing or infinite
+  and name the first unit holding one. R stopped with “missing values
+  and NaN’s not allowed if ‘na.rm’ is FALSE” from
+  [`quantile()`](https://rdrr.io/r/stats/quantile.html), and Python
+  returned a fold map cut on strata that were not defined.
+- [`fold_map()`](https://gillescolling.com/timesift/reference/fold_map.md)
+  and [`cv()`](https://gillescolling.com/timesift/reference/cv.md)
+  refuse a `strata` that is not one whole number of 1 or more, where
+  `strata = NA` stopped with “missing value where TRUE/FALSE needed” in
+  R and a `TypeError` in Python.
+- [`project()`](https://gillescolling.com/timesift/reference/project.md)
+  leaves empty a chunk in which every cell loses its record after the
+  first instant. Such a chunk stopped the projection with “`targets`
+  holds no row” in R and “no readings to reduce” in Python, so whether a
+  raster could be projected depended on `chunk`.
+- [`score_predictions()`](https://gillescolling.com/timesift/reference/score_predictions.md)
+  names the unit or the variable the predictions lack, and names
+  predictions without names by the rule a response without names is
+  named by. Two bare matrices stopped with “no ‘dimnames’ attribute for
+  array” and a missing unit with “subscript out of bounds”.
+- [`grain_matrix()`](https://gillescolling.com/timesift/reference/grain_matrix.md)
+  says what `year_start` has to be when it is not one string, where two
+  boundaries stopped with “the condition has length \> 1”.
+
 ## timesift 0.6.2
+
+CRAN release: 2026-12-09
 
 ### New features
 

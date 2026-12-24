@@ -144,6 +144,10 @@ are not two independent held-out units. The deal is then made over the
 groups rather than over the units, and a group carries the mean of the
 stratifying value of the units in it.
 
+`by` stratifies on one finite number per unit instead of the richness of
+the response, and `strata` is how many strata it is cut into, 1 for
+none.
+
 The stream is numpy’s, so a map built here is not the map the R side
 builds from the same seed. Where both languages must see identical
 splits, build the map once, write it with `write_folds` and read it in

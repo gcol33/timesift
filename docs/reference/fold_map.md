@@ -34,7 +34,7 @@ fold_map(y, v = 10L, seed = 1L, strata = 5L, by = NULL, group = NULL)
 - by:
 
   A numeric vector of length `nrow(y)` to stratify on instead of
-  richness.
+  richness, without missing or infinite values.
 
 - group:
 

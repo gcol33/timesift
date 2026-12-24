@@ -349,7 +349,7 @@ run_time <- system.time(
                   resampling = cv(v = 5), n_inner = 3L, verbose = FALSE)
 )
 run_time[["elapsed"]]
-#> [1] 31.38
+#> [1] 62.92
 ```
 
 ``` python
@@ -372,10 +372,10 @@ fit = ts.timesift(targets, sim.readings, y="v*", id="unit", time="time",
                   resampling=ts.cv(v=5), n_inner=3, verbose=False)
 elapsed = time.perf_counter() - start
 round(elapsed)
-#> 28
+#> 81
 ```
 
-The run took 3128 seconds for 15 candidates. With three inner folds in
+The run took 6381 seconds for 15 candidates. With three inner folds in
 each of five outer folds, every candidate is fitted 5 x (3 + 1) = 20
 times, three inner fits and one outer fit in each outer fold, and once
 more on every target.
@@ -1234,15 +1234,15 @@ seconds <- vapply(timed, function(l) {
   system.time(fit_learner(l, week, sim$y))[["elapsed"]]
 }, numeric(1))
 sort(round(seconds, 2), decreasing = TRUE)
-#>                 linear             elasticnet                 forest 
-#>                  10.42                   3.97                   0.45 
-#>                 maxent elasticnet(tol = 1e-4)           discriminant 
-#>                   0.39                   0.31                   0.18 
+#>                 linear             elasticnet                 maxent 
+#>                  10.65                   4.14                   0.51 
+#>                 forest elasticnet(tol = 1e-4)           discriminant 
+#>                   0.50                   0.33                   0.18 
 #>                xgboost             perceptron               boosting 
-#>                   0.07                   0.06                   0.05 
-#>                   tree           hierarchical                   mars 
-#>                   0.03                   0.02                   0.01 
-#>               envelope 
+#>                   0.08                   0.08                   0.05 
+#>                   tree                   mars               envelope 
+#>                   0.02                   0.02                   0.00 
+#>           hierarchical 
 #>                   0.00
 ```
 
@@ -1262,11 +1262,11 @@ def seconds_to_fit(learner, x=week):
 
 seconds = pd.Series({name: seconds_to_fit(l) for name, l in timed.items()})
 seconds.round(2).sort_values(ascending=False)
-#> linear                  5.63
-#> elasticnet              4.16
-#> forest                  0.54
-#> maxent                  0.49
-#> elasticnet(tol=1e-4)    0.20
+#> linear                  5.39
+#> elasticnet              4.10
+#> maxent                  0.62
+#> forest                  0.50
+#> elasticnet(tol=1e-4)    0.19
 #> discriminant            0.19
 #> xgboost                 0.10
 #> perceptron              0.04
@@ -1304,7 +1304,7 @@ additive_seconds <- c(
   `k = 5` = system.time(fit_learner(additive(k = 5L), month, sim$y))[["elapsed"]])
 round(additive_seconds, 2)
 #> k = 10  k = 5 
-#>  22.17   0.54
+#>  22.72   0.57
 ```
 
 ``` python
@@ -1312,25 +1312,25 @@ month = ts.grain_matrix(sim.readings, "unit", "time", "reading", grain="month")
 additive_seconds = pd.Series({"k = 10": seconds_to_fit(ts.additive(), month),
                               "k = 5": seconds_to_fit(ts.additive(k=5), month)})
 additive_seconds.round(2)
-#> k = 10    13.08
-#> k = 5      0.75
+#> k = 10    13.75
+#> k = 5      0.78
 #> dtype: float64
 ```
 
-With `k = 10` the fit took 22.213.1 seconds, and with `k = 5` it took
-0.50.7 seconds.
+With `k = 10` the fit took 22.713.7 seconds, and with `k = 5` it took
+0.60.8 seconds.
 
 The elastic net includes every predictor and uses a penalty to limit
 coefficient size. It chooses that penalty within the training data. At
-its default tolerance it took 44.2 seconds here; `tol = 1e-4` took
+its default tolerance it took 4.14.1 seconds here; `tol = 1e-4` took
 0.30.2 seconds and gave the same held-out AUC on the split abovea
 held-out AUC of0.727on the split above, against0.729at the default.
 [`linear()`](https://gillescolling.com/timesift/reference/linear.md)
-took 10.45.6 seconds. Its search refits the model for each term it could
+took 10.75.4 seconds. Its search refits the model for each term it could
 add or remove, with 106 possible terms at the weekly grain. A coarser
 grain or a bounded search, such as
 `linear(select = "forward", terms = "column", max_terms = 3)`, reduces
-the number of fits. Every other tabular learner took at most 0.450.54
+the number of fits. Every other tabular learner took at most 0.510.62
 seconds.
 
 What a learner can be fitted on depends on the number of units against
