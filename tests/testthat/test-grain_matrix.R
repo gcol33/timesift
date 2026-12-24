@@ -178,6 +178,9 @@ test_that("the representation refuses input it cannot reduce honestly", {
                "unknown statistic")
   expect_error(grain_matrix(d, plot, t, temp, grain = "day", year_start = "9-1"),
                "MM-DD")
+  expect_error(grain_matrix(d, plot, t, temp, grain = "year", year_start = c("01-01", "09-01")),
+               "one boundary that looks like \"MM-DD\", got \"01-01\", \"09-01\"")
+  expect_error(grain_matrix(d, plot, t, temp, grain = "year", year_start = 901), "MM-DD")
   expect_error(grain_matrix(d, plot, nope, temp, grain = "day"), "not in the data")
   expect_error(grain_matrix(transform(d, t = as.character(t)), plot, t, temp),
                "must be POSIXct")

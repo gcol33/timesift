@@ -324,8 +324,10 @@ print.timesift_matrix <- function(x, ...) {
 }
 
 .parse_year_start <- function(year_start) {
-  if (!grepl("^[0-9]{2}-[0-9]{2}$", year_start)) {
-    stop("`year_start` must look like \"MM-DD\", got \"", year_start, "\".", call. = FALSE)
+  if (!is.character(year_start) || length(year_start) != 1L ||
+        !grepl("^[0-9]{2}-[0-9]{2}$", year_start)) {
+    stop("`year_start` must be one boundary that looks like \"MM-DD\", got ",
+         paste0("\"", year_start, "\"", collapse = ", "), ".", call. = FALSE)
   }
   parts <- as.integer(strsplit(year_start, "-", fixed = TRUE)[[1L]])
   if (parts[1L] < 1L || parts[1L] > 12L || parts[2L] < 1L || parts[2L] > 28L) {
