@@ -42,6 +42,11 @@
 * `regression_metric(metric = "poisson_deviance")` is `NA` where an observed value is negative, which
   has no Poisson deviance. It returned a number that took the logarithm as zero there, in R with the
   warning "NaNs produced".
+* `hierarchical(random = TRUE)` finds a unit's intercept whether its identifier arrives as a number
+  or as text. The unit of each target was written as `1e+05` in R and `100000.0` in Python while the
+  rows of the same array were named `100000`, so a model fitted on numeric identifiers predicted
+  the same units given as text at the population level. A fold table in R, and in Python a fold
+  mapping and the `id` of a response, name a numeric unit by its digits too.
 
 # timesift 0.6.2
 

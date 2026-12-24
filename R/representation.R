@@ -308,7 +308,7 @@ build_representation <- function(rep, series, targets, spec) {
   ordered <- targets[tf$order, , drop = FALSE]
   if (identical(rep$kind, "static")) {
     return(.carry_coords(feature_matrix(.static_matrix(ordered, tf, spec), label = rep$label),
-                         ordered, spec))
+                         ordered, tf, spec))
   }
   if (is.null(series)) {
     stop("`", rep$label, "` reads the series, and none was given.", call. = FALSE)
@@ -318,16 +318,14 @@ build_representation <- function(rep, series, targets, spec) {
     multigrain = .multigrain_block(rep, series, tf, spec),
     lookback = .lookback_block(rep, series, tf, spec),
     stop("unknown representation kind \"", rep$kind, "\".", call. = FALSE))
-  .carry_coords(.append_static(x, .static_matrix(ordered, tf, spec)), ordered, spec)
+  .carry_coords(.append_static(x, .static_matrix(ordered, tf, spec)), ordered, tf, spec)
 }
 
 # The coordinates of the targets and the unit each belongs to, in the order of the array's rows, as
 # attributes: they place a target and are not channels, so no learner reads them as a predictor and
 # a split of the targets splits them with it.
-.carry_coords <- function(x, ordered, spec) {
-  if (!is.null(spec$id)) {
-    attr(x, "units") <- as.character(ordered[[spec$id]])
-  }
+.carry_coords <- function(x, ordered, tf, spec) {
+  attr(x, "units") <- tf$id
   if (length(spec$coords)) {
     attr(x, "coords") <- matrix(unlist(lapply(ordered[spec$coords], as.numeric), use.names = FALSE),
                                 nrow(ordered), length(spec$coords),

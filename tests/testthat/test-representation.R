@@ -231,3 +231,17 @@ test_that("printing a representation and a sift says what they are", {
   expect_output(print.timesift_sift(grains("day", "week")), "2 representations")
   expect_output(print.timesift_sift(grains("auto")), "every grain")
 })
+
+test_that("the unit of each target is written by the rule its row name is", {
+  spec <- rep_spec(time = NULL, value = character(), static = "elevation")
+  as_number <- rep_targets(c(200000, 100000, 3))
+  as_text <- transform(as_number, plot = c("200000", "100000", "3"))
+  x <- build_representation(.static_representation(), NULL, as_number, spec)
+  expect_identical(attr(x, "units"), c("100000", "200000", "3"))
+  expect_identical(attr(x, "units"), rownames(x))
+  expect_identical(attr(build_representation(.static_representation(), NULL, as_text, spec),
+                        "units"), attr(x, "units"))
+  none <- build_representation(.static_representation(), NULL, as_number,
+                               utils::modifyList(spec, list(id = NULL)))
+  expect_null(attr(none, "units"))
+})

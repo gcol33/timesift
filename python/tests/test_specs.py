@@ -466,3 +466,10 @@ def test_cv_stratifies_on_a_column_of_the_targets_when_asked_to():
     got = resolve_folds(cv(v=4, strata=3, by="elevation"), y, tg, spec())
     want = fold_map(y, v=4, strata=3, by=tg["elevation"])
     assert got.fold.tolist() == want.fold.tolist()
+
+
+def test_a_fold_map_and_a_response_name_a_numeric_unit_by_its_digits():
+    from timesift.response import Folds, as_response
+    folds = Folds.coerce({200000.0: 1, 100000.0: 2})
+    assert folds.align(("100000", "200000")).fold.tolist() == [2, 1]
+    assert as_response({"id": [100000.0, 200000.0], "a": [0, 1]}).units == ("100000", "200000")

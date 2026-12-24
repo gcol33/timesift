@@ -449,7 +449,8 @@ print.timesift_folds <- function(x, ...) {
     if (ncol(folds) != 2L) {
       stop("a fold table needs two columns, a unit identifier and a fold.", call. = FALSE)
     }
-    folds <- stats::setNames(as.integer(folds[[2L]]), as.character(folds[[1L]]))
+    folds <- stats::setNames(as.integer(folds[[2L]]),
+                             .unit_names(folds[[1L]], names(folds)[1L]))
   }
   if (!is.null(names(folds))) {
     missing <- setdiff(units, names(folds))

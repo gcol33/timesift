@@ -239,3 +239,23 @@ test_that("an intercept for each unit needs the unit, and a held-out unit is pre
                    verbose = FALSE)
   expect_false(isTRUE(all.equal(p, stats::predict(none, targets, series, candidate = "selected"))))
 })
+
+test_that("a unit keeps its intercept whether its identifier arrives as a number or as text", {
+  skip_on_cran()
+  set.seed(3)
+  code <- 100000 * (1:20)
+  targets <- data.frame(plot = rep(code, each = 2L), when = rep(0:1, 20L))
+  targets$t0 <- as.POSIXct("2020-06-01", tz = "UTC") + targets$when * 86400
+  targets$s1 <- stats::rbinom(40L, 1L, stats::plogis(3 * stats::rnorm(20L)[rep(1:20, each = 2L)]))
+  series <- do.call(rbind, lapply(code, function(p) {
+    data.frame(plot = p, t = as.POSIXct("2020-01-01", tz = "UTC") + 3600 * (0:3700),
+               v = stats::rnorm(3701L))
+  }))
+  fit <- timesift(targets, series, y = s1, id = plot, time = t, target_time = t0,
+                  learners = hierarchical(random = TRUE), sift = lookbacks("30 days"),
+                  resampling = grouped_cv("plot", v = 2L), n_inner = NULL, ensemble = FALSE,
+                  verbose = FALSE)
+  as_text <- transform(targets, plot = sprintf("%.0f", plot))
+  expect_equal(stats::predict(fit, as_text, series, candidate = "selected"),
+               stats::predict(fit, targets, series, candidate = "selected"))
+})

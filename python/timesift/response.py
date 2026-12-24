@@ -127,7 +127,7 @@ class Folds:
             return x
         if isinstance(x, dict):
             return cls(fold=np.asarray(list(x.values()), dtype=np.int64),
-                       units=tuple(str(u) for u in x))
+                       units=tuple(_unit_names(x, "folds").tolist()))
         fold = np.asarray(x, dtype=np.int64)
         if units is None:
             raise ValueError("a bare fold map has no unit names, so it can only be read "
@@ -135,11 +135,11 @@ class Folds:
         if len(fold) != len(units):
             raise ValueError(f"an unnamed fold map must have one entry per unit, got "
                              f"{len(fold)} for {len(units)}")
-        return cls(fold=fold, units=tuple(str(u) for u in units))
+        return cls(fold=fold, units=tuple(_unit_names(units, "units").tolist()))
 
     def align(self, units) -> "Folds":
         """Put the map into the row order of a representation, by unit and never by position."""
-        units = tuple(str(u) for u in units)
+        units = tuple(_unit_names(units, "units").tolist())
         if units == self.units:
             return self
         position = {u: i for i, u in enumerate(self.units)}
@@ -510,7 +510,7 @@ def as_response(y) -> Response:
     if isinstance(y, dict):
         variables = tuple(k for k in y if k != "id")
         values = np.column_stack([np.asarray(y[v], dtype=np.float64) for v in variables])
-        units = tuple(str(u) for u in y["id"]) if "id" in y else \
+        units = tuple(_unit_names(y["id"], "id").tolist()) if "id" in y else \
             tuple(str(i + 1) for i in range(values.shape[0]))
         return Response(values=values, units=units, variables=variables)
     values = np.asarray(y, dtype=np.float64)

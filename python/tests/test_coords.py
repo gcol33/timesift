@@ -146,3 +146,15 @@ def test_a_grid_places_each_cell_by_the_dimension_a_coordinate_column_is_named_f
     np.testing.assert_array_equal(order["lon"], np.repeat([10.0, 20.0, 30.0], 4))
     np.testing.assert_array_equal(order["lat"], np.tile([1.0, 2.0, 3.0, 4.0], 3))
     assert _cell_coordinates(TimesiftSpec(y=("a",)), grid, dims, shape) == {}
+
+
+def test_the_unit_of_each_target_is_written_by_the_rule_its_row_name_is():
+    from timesift.specs import Representation
+    static = Representation(label="static", kind="static", sequence=False)
+    s = spec(x=(), static=("elevation",), time=None)
+    codes = [100000.0, 200000.0, 300000.0, 400000.0]
+    as_number = build_representation(static, None, {**targets(), "plot": codes}, s)
+    as_text = build_representation(static, None,
+                                   {**targets(), "plot": [f"{c:.0f}" for c in codes]}, s)
+    assert as_number.unit_ids == ("100000", "200000", "300000", "400000")
+    assert as_number.unit_ids == as_text.unit_ids == as_number.units

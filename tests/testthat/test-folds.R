@@ -350,3 +350,8 @@ test_that("cv stratifies on a column of the targets when asked to", {
   expect_equal(unclass(by_vector), unclass(by_column))
   expect_error(.as_fold_map(cv(by = "nope"), y, targets, tf), "numeric column")
 })
+
+test_that("a fold table names a numeric unit by its digits", {
+  expect_identical(.as_folds(data.frame(plot = c(200000, 100000), fold = 1:2),
+                             c("100000", "200000")), c(2L, 1L))
+})

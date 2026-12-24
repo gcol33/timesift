@@ -396,7 +396,7 @@ def _carry_coords(m: TimesiftMatrix, targets, spec: TimesiftSpec) -> TimesiftMat
     split of the targets splits them with it."""
     units = None
     if spec.id is not None:
-        units = tuple(str(u) for u in targets[spec.id])
+        units = tuple(_unit_names(targets[spec.id], spec.id).tolist())
     coords = None
     if spec.coords:
         coords = np.column_stack([np.asarray(targets[c], dtype=np.float64) for c in spec.coords])
