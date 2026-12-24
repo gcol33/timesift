@@ -168,6 +168,24 @@ test_that("it takes a mask and a metric of its own", {
   expect_error(score_predictions(y, p, folds, metric = "nope"), "unknown metric")
 })
 
+test_that("score_predictions() matches predictions to the response by name", {
+  set.seed(3)
+  y <- matrix(stats::rbinom(120, 1, 0.4), nrow = 30,
+              dimnames = list(sprintf("p%02d", 1:30), paste0("sp", 1:4)))
+  folds <- fold_map(y, v = 3L, seed = 2L)
+  p <- matrix(stats::runif(120), nrow = 30, dimnames = dimnames(y))
+  rows <- score_predictions(y, p, folds)
+  expect_equal(score_predictions(y, p[30:1, 4:1], folds), rows)
+  # Two bare matrices of one shape are the same units and variables in the same order.
+  bare <- score_predictions(unname(y), unname(p), as.integer(folds))
+  key <- paste(sub("^v", "sp", bare$variable), bare$fold)
+  expect_equal(bare$score[match(paste(rows$variable, rows$fold), key)], rows$score)
+  # Predictions that do not carry a unit or a variable of the response say which.
+  expect_error(score_predictions(y, unname(p), folds), "no row for 30 units.*first: p01")
+  expect_error(score_predictions(y, p[-7L, ], folds), "no row for 1 unit of.*first: p07")
+  expect_error(score_predictions(y, p[, -2L], folds), "no column for 1 variable.*first: sp2")
+})
+
 test_that("a response that is not 0/1 is refused rather than truncated to it", {
   p <- c(0.1, 0.2, 0.8, 0.9)
   for (fn in list(tss, roc_auc, kappa_score)) {

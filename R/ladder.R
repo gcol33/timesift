@@ -227,11 +227,35 @@ grain_ladder <- function(x, y, learners, folds = NULL, response = "presence_abse
 score_predictions <- function(y, p, folds, cells = NULL, metric = "roc_auc") {
   y <- .as_response(y)
   f <- .as_folds(folds, rownames(y))
-  p <- as.matrix(p)[rownames(y), colnames(y), drop = FALSE]
+  p <- .align_predictions(p, y)
   if (is.null(cells)) {
     cells <- scorable_cells(y, stats::setNames(f, rownames(y)))
   }
   .score_cells(y, p, f, sort(unique(f)), cells, .as_metric(metric)$fn)
+}
+
+# Predictions in the rows and columns of the response they are scored against, joined by name. A
+# matrix without names is named by the rule `.as_response()` names a response without them, so two
+# bare matrices of one shape line up, and a unit or a variable the predictions do not carry is
+# named.
+.align_predictions <- function(p, y) {
+  p <- as.matrix(p)
+  if (is.null(rownames(p))) {
+    rownames(p) <- as.character(seq_len(nrow(p)))
+  }
+  if (is.null(colnames(p))) {
+    colnames(p) <- if (ncol(p) == 1L) "y" else paste0("v", seq_len(ncol(p)))
+  }
+  for (side in 1:2) {
+    gone <- setdiff(dimnames(y)[[side]], dimnames(p)[[side]])
+    if (length(gone)) {
+      what <- c("unit", "variable")[side]
+      stop("`p` holds no ", c("row", "column")[side], " for ", .plural(length(gone), what),
+           " of the response, first: ", gone[1L], ". Predictions are matched to the response by ",
+           what, " name.", call. = FALSE)
+    }
+  }
+  p[rownames(y), colnames(y), drop = FALSE]
 }
 
 # A ladder's levels are calendar grains, and `grain` is the column paired_contrast(),
