@@ -91,7 +91,7 @@ def test_the_artifacts_are_written_with_lf_line_endings_and_twelve_significant_d
 
 
 def test_a_name_the_format_cannot_carry_is_refused_at_the_writer(tmp_path):
-    # The format has no quoting: before the check, a fold map of the units `a,7`, `b,8` and `c,9`
+    # The format has no quoting: written out, a fold map of the units `a,7`, `b,8` and `c,9` would
     # read back as the units `a`, `b` and `c` in folds 7, 8 and 9.
     path = tmp_path / "artifact.csv"
     for bad in ("a,7", 'u"1', "two\nlines"):

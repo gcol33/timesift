@@ -66,12 +66,13 @@ test_that("a fold count the sample cannot carry is refused", {
 
 test_that("a fold count that is not one whole number is refused", {
   y <- sim_response(sim_series(n_unit = 20L, days = 2L))
-  # A count of 2.5 used to leave every fifth unit without a fold, and say nothing.
+  # A deal on a count of 2.5 would hand every fifth unit no fold.
   expect_error(fold_map(y, v = 2.5), "whole number of folds")
   expect_error(fold_map(y, v = NA), "whole number of folds")
   expect_error(fold_map(y, v = c(2, 3)), "whole number of folds")
   expect_error(fold_map(y, v = "3"), "whole number of folds")
   expect_error(cv(v = 2.5), "whole fold count")
+  expect_error(cv(v = Inf), "whole fold count")
   expect_error(block_cv(c("x", "y"), v = NA_integer_), "whole fold count")
   expect_false(anyNA(unclass(fold_map(y, v = 4))))
 })

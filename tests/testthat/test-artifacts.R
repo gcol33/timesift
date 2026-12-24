@@ -58,7 +58,7 @@ test_that("a name the format cannot carry is refused at the writer", {
   dir <- temp_dir()
   on.exit(unlink(dir, recursive = TRUE), add = TRUE)
   path <- file.path(dir, "artifact.csv")
-  # The format has no quoting: before the check, a fold map of the units `a,7`, `b,8` and `c,9`
+  # The format has no quoting: written out, a fold map of the units `a,7`, `b,8` and `c,9` would
   # read back as the units `7`, `8` and `9`.
   for (bad in c("a,7", "u\"1", "two\nlines")) {
     f <- stats::setNames(c(1L, 2L, 1L), c(bad, "b", "c"))
