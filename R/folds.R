@@ -152,8 +152,8 @@ grouped_cv <- function(group, v = 10L, seed = 1L, repeats = 1L) {
 .resampling <- function(method, v, seed, strata, group, by = NULL, scale = FALSE,
                         repeats = 1L) {
   .check_count(repeats, "repeats", 1L)
-  if (!is.numeric(v) || length(v) != 1L || v < 2L) {
-    stop("`v` must be a fold count of 2 or more, got ", .describe(v), ".", call. = FALSE)
+  if (!is.numeric(v) || length(v) != 1L || is.na(v) || v != round(v) || v < 2L) {
+    stop("`v` must be a whole fold count of 2 or more, got ", .describe(v), ".", call. = FALSE)
   }
   structure(list(method = method, v = as.integer(v), seed = seed, strata = as.integer(strata),
                  group = group, by = by, scale = scale, repeats = as.integer(repeats)),
@@ -348,6 +348,11 @@ print.timesift_folds <- function(x, ...) {
 
 .check_fold_count <- function(v, key, grouped) {
   n_group <- max(key)
+  # A count that is not whole deals no fold to the units its fractional part reaches: the labels
+  # are indexed by a remainder modulo `v`, which then runs past the last label.
+  if (!is.numeric(v) || length(v) != 1L || is.na(v) || v != round(v)) {
+    stop("`v` must be one whole number of folds, got ", .describe(v), ".", call. = FALSE)
+  }
   if (v < 2L || v > n_group) {
     stop("`v` must be between 2 and the ", n_group, if (grouped) " groups" else " units",
          ", got ", v, ".", call. = FALSE)

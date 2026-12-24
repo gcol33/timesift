@@ -64,6 +64,18 @@ test_that("a fold count the sample cannot carry is refused", {
   expect_error(fold_map(y, v = 1L), "between 2 and")
 })
 
+test_that("a fold count that is not one whole number is refused", {
+  y <- sim_response(sim_series(n_unit = 20L, days = 2L))
+  # A count of 2.5 used to leave every fifth unit without a fold, and say nothing.
+  expect_error(fold_map(y, v = 2.5), "whole number of folds")
+  expect_error(fold_map(y, v = NA), "whole number of folds")
+  expect_error(fold_map(y, v = c(2, 3)), "whole number of folds")
+  expect_error(fold_map(y, v = "3"), "whole number of folds")
+  expect_error(cv(v = 2.5), "whole fold count")
+  expect_error(block_cv(c("x", "y"), v = NA_integer_), "whole fold count")
+  expect_false(anyNA(unclass(fold_map(y, v = 4))))
+})
+
 test_that("a stratum holding a single unit does not take the whole map with it", {
   y <- matrix(rbinom(60, 1L, 0.3), nrow = 60,
               dimnames = list(sprintf("u%02d", 1:60), "v1"))
